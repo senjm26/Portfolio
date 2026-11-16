@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Barlow_Condensed, Geist, Geist_Mono } from "next/font/google";
+import { Architects_Daughter, Barlow_Condensed, Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { siteConfig } from "@/data/site";
 
@@ -19,6 +19,15 @@ const barlowCondensed = Barlow_Condensed({
   subsets: ["latin"],
 });
 
+// Engineering hand lettering for the notes on the Education computation pad.
+// Decorative and below the fold, so it isn't preloaded.
+const handLettering = Architects_Daughter({
+  variable: "--font-architects",
+  weight: "400",
+  subsets: ["latin"],
+  preload: false,
+});
+
 export const metadata: Metadata = {
   title: siteConfig.name,
   description: siteConfig.discipline,
@@ -32,7 +41,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} ${barlowCondensed.variable}`}
+      className={`${geistSans.variable} ${geistMono.variable} ${barlowCondensed.variable} ${handLettering.variable}`}
     >
       <body
         className="bg-background text-foreground antialiased font-sans"

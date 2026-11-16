@@ -6,6 +6,7 @@ import { projects } from "@/data/projects";
 import ProjectCard from "./ProjectCard";
 import ProjectModal from "./ProjectModal";
 import Eyebrow from "../ui/Eyebrow";
+import WindTunnel from "../ui/WindTunnel";
 
 export default function ProjectGrid() {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
@@ -15,8 +16,15 @@ export default function ProjectGrid() {
       id="portfolio"
       className="relative py-32 px-6 bg-cream text-ink"
     >
-      <div className="max-w-6xl mx-auto">
+      {/* Air flows through the section and around each card */}
+      <div className="absolute inset-0">
+        <WindTunnel className="block w-full h-full" />
+      </div>
+
+      <div className="relative max-w-6xl mx-auto">
         <motion.div
+          data-flow-obstacle
+          className="w-fit"
           initial={{ opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-80px" }}
@@ -29,6 +37,7 @@ export default function ProjectGrid() {
           {projects.map((project, i) => (
             <motion.div
               key={project.id}
+              data-flow-obstacle
               initial={{ opacity: 0, y: 24 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-80px" }}

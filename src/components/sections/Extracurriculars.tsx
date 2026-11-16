@@ -2,6 +2,7 @@
 
 import { motion } from "framer-motion";
 import Eyebrow from "../ui/Eyebrow";
+import TopoMap from "../ui/TopoMap";
 
 export default function Extracurriculars() {
   const activities = [
@@ -45,7 +46,9 @@ export default function Extracurriculars() {
 
   return (
     <section id="extracurriculars" className="relative py-32 px-6 bg-cream-raised text-ink">
-      <div className="max-w-6xl mx-auto">
+      <TopoMap />
+
+      <div className="relative max-w-6xl mx-auto">
         <motion.div
           initial={{ opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -55,15 +58,18 @@ export default function Extracurriculars() {
           <Eyebrow>Beyond Engineering</Eyebrow>
         </motion.div>
 
-        <div className="mt-16 grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+        {/* One card after another down the slope, alternating sides so the trail
+            can switch back and forth between them */}
+        <div className="mt-24 flex flex-col gap-20">
           {activities.map((activity, idx) => (
             <motion.div
               key={activity.title}
+              data-waypoint
               initial={{ opacity: 0, y: 24 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-80px" }}
               transition={{ duration: 0.5, delay: idx * 0.1 }}
-              className="border border-ink/10 rounded-md p-8 hover:border-accent/50 hover:shadow-lg hover:shadow-ink/5 transition-all duration-300 bg-cream"
+              className={`w-full md:w-[min(100%,40rem)] ${idx % 2 ? "md:ml-auto" : ""} border border-ink/10 rounded-md p-8 hover:border-accent/50 hover:shadow-lg hover:shadow-ink/5 transition-all duration-300 bg-cream`}
             >
               <h3 className="font-display text-xl mb-6 text-ink">
                 {activity.title}

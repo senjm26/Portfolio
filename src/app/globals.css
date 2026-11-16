@@ -14,6 +14,12 @@
   --charcoal-raised: #212428;
   --off-white: #e8eaec;
 
+  /* Section materials */
+  --pad: #eef3ec; /* engineering computation pad green */
+  --pad-line: #3a7854;
+  --pencil: rgba(46, 52, 50, 0.72);
+  --blueprint: #17497f;
+
   --background: var(--cream);
   --foreground: var(--ink);
 }
@@ -29,6 +35,12 @@
   --color-charcoal: var(--charcoal);
   --color-charcoal-raised: var(--charcoal-raised);
   --color-off-white: var(--off-white);
+  --color-pad: var(--pad);
+  --color-pad-line: var(--pad-line);
+  --color-pad-ink: rgba(58, 120, 84, 0.8);
+  --color-pencil: var(--pencil);
+  --color-blueprint: var(--blueprint);
+  --font-hand: var(--font-architects);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
@@ -71,6 +83,40 @@ section {
   background-image: url("/images/background-960.webp");
   background-size: cover;
   background-position: center;
+}
+
+/* Engineering computation pad (ComputationPad.tsx): pale green paper with a
+   fine grid and a heavier line every fifth square */
+.pad-paper {
+  background-color: var(--pad);
+  background-image:
+    linear-gradient(rgba(58, 120, 84, 0.22) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(58, 120, 84, 0.22) 1px, transparent 1px),
+    linear-gradient(rgba(58, 120, 84, 0.1) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(58, 120, 84, 0.1) 1px, transparent 1px);
+  background-size: 90px 90px, 90px 90px, 18px 18px, 18px 18px;
+  background-position: -1px -1px;
+}
+
+/* Blueprint (Contact): white linework on blueprint blue */
+.blueprint {
+  background-color: var(--blueprint);
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.11) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.11) 1px, transparent 1px),
+    linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  background-size: 100px 100px, 100px 100px, 20px 20px, 20px 20px;
+  background-position: -1px -1px;
+}
+
+/* Faint drafting grid inside each section's drawing border (DrawingSheet.tsx) */
+.sheet-grid {
+  background-image:
+    linear-gradient(rgba(31, 95, 174, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(31, 95, 174, 0.06) 1px, transparent 1px);
+  background-size: 20px 20px;
+  background-position: 3px 3px;
 }
 
 /* Dark brushed-metal strip matching the hero plate (navbar, mobile menu) */

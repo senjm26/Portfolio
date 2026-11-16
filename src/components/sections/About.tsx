@@ -2,14 +2,15 @@
 
 import Image from "next/image";
 import { motion } from "framer-motion";
-import { PenTool, Wrench, MonitorCog, Users } from "lucide-react";
 import Eyebrow from "../ui/Eyebrow";
+import DrawingSheet from "../ui/DrawingSheet";
 import HairlineRule from "../ui/HairlineRule";
 
+// Skills, listed as the bill of materials on the About sheet
 const skillGroups = [
   {
+    partNo: "SK-100-CAD",
     title: "Design & CAD",
-    icon: <PenTool size={16} strokeWidth={1.8} />,
     skills: [
       "Siemens NX",
       "SolidWorks",
@@ -21,8 +22,8 @@ const skillGroups = [
     ],
   },
   {
+    partNo: "SK-200-MFG",
     title: "Manufacturing",
-    icon: <Wrench size={16} strokeWidth={1.8} />,
     skills: [
       "Manual Machining",
       "Mastercam",
@@ -34,8 +35,8 @@ const skillGroups = [
     ],
   },
   {
+    partNo: "SK-300-TEC",
     title: "Technical Tools",
-    icon: <MonitorCog size={16} strokeWidth={1.8} />,
     skills: [
       "Python",
       "Artificial Intelligence (AI)",
@@ -44,8 +45,8 @@ const skillGroups = [
     ],
   },
   {
+    partNo: "SK-400-PRO",
     title: "Professional Skills",
-    icon: <Users size={16} strokeWidth={1.8} />,
     skills: [
       "Leadership",
       "Public Speaking",
@@ -64,30 +65,71 @@ const fadeUp = {
   transition: { duration: 0.6 },
 };
 
+// Filled arrowhead for a dimension line, pointing the given way
+function Arrow({ dir, className }: { dir: "left" | "right" | "up" | "down"; className: string }) {
+  const rotate = { right: 0, down: 90, left: 180, up: 270 }[dir];
+  return (
+    <svg width="9" height="6" viewBox="0 0 9 6" className={`absolute ${className}`} style={{ transform: `rotate(${rotate}deg)` }}>
+      <path d="M9 3 L0 0 L0 6 Z" fill="currentColor" />
+    </svg>
+  );
+}
+
+// The portrait's size as it would be dimensioned on the drawing: true size, so
+// the drawn size times the 1:3 detail scale. 448 px on desktop, 320 px on phones.
+function TrueSize() {
+  return (
+    <>
+      <span className="md:hidden">254.0</span>
+      <span className="hidden md:inline">355.6</span>
+    </>
+  );
+}
+
 export default function About() {
   return (
     <section
       id="about"
       className="relative py-32 px-6 bg-cream text-ink"
     >
-      <div className="max-w-6xl mx-auto">
+      <DrawingSheet title="ABOUT" sheet={1} />
+
+      <div className="relative max-w-6xl mx-auto">
         <motion.div {...fadeUp}>
           <Eyebrow>About</Eyebrow>
         </motion.div>
 
-        <div className="mt-10 grid md:grid-cols-2 gap-16 items-start">
-          {/* Portrait */}
+        <div className="mt-16 grid md:grid-cols-2 gap-16 items-start">
+          {/* Portrait, drawn as a detail view with its overall dimensions */}
           <motion.div
             {...fadeUp}
-            className="flex justify-center md:justify-start"
+            className="flex flex-col items-center md:items-start"
           >
-            <div className="relative w-80 h-80 md:w-[28rem] md:h-[28rem] group">
-              {/* Corner brackets, like the frame marks on a shop drawing */}
-              <span className="absolute -top-2 -left-2 w-8 h-8 border-t-[3px] border-l-[3px] border-accent transition-transform duration-300 group-hover:-translate-x-1 group-hover:-translate-y-1" />
-              <span className="absolute -top-2 -right-2 w-8 h-8 border-t-[3px] border-r-[3px] border-accent transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-1" />
-              <span className="absolute -bottom-2 -left-2 w-8 h-8 border-b-[3px] border-l-[3px] border-accent transition-transform duration-300 group-hover:-translate-x-1 group-hover:translate-y-1" />
-              <span className="absolute -bottom-2 -right-2 w-8 h-8 border-b-[3px] border-r-[3px] border-accent transition-transform duration-300 group-hover:translate-x-1 group-hover:translate-y-1" />
-              <div className="absolute inset-0 rounded-sm overflow-hidden border border-ink/15">
+            <div className="relative w-80 h-80 md:w-[28rem] md:h-[28rem]">
+              {/* Width, dimensioned above */}
+              <div aria-hidden className="absolute -top-9 inset-x-0 h-9 text-ink/55">
+                <span className="absolute left-0 top-1 bottom-0 w-px bg-current" />
+                <span className="absolute right-0 top-1 bottom-0 w-px bg-current" />
+                <span className="absolute inset-x-0 top-3.5 h-px bg-current" />
+                <Arrow dir="left" className="left-0 top-[11px]" />
+                <Arrow dir="right" className="right-0 top-[11px]" />
+                <span className="absolute left-1/2 -top-0.5 -translate-x-1/2 bg-cream px-1.5 font-mono text-[11px] tabular-nums">
+                  <TrueSize />
+                </span>
+              </div>
+              {/* Height, dimensioned to the right where there's room for it */}
+              <div aria-hidden className="hidden md:block absolute -right-11 inset-y-0 w-11 text-ink/55">
+                <span className="absolute top-0 left-0 right-1 h-px bg-current" />
+                <span className="absolute bottom-0 left-0 right-1 h-px bg-current" />
+                <span className="absolute inset-y-0 right-3.5 w-px bg-current" />
+                <Arrow dir="up" className="right-[11px] top-[1px]" />
+                <Arrow dir="down" className="right-[11px] bottom-[1px]" />
+                <span className="absolute top-1/2 right-3.5 translate-x-1/2 -translate-y-1/2 -rotate-90 bg-cream px-1.5 font-mono text-[11px] tabular-nums">
+                  <TrueSize />
+                </span>
+              </div>
+
+              <div className="absolute inset-0 overflow-hidden border-[1.5px] border-ink/60">
                 <Image
                   src="/images/portrait1.jpg"
                   alt="Jay Sen"
@@ -96,6 +138,12 @@ export default function About() {
                   className="object-cover"
                 />
               </div>
+            </div>
+
+            {/* View label, as it sits under a detail view */}
+            <div className="mt-5 w-80 md:w-[28rem] text-center font-mono text-ink/70">
+              <p className="text-sm tracking-[0.2em] underline underline-offset-4 decoration-1">DETAIL A</p>
+              <p className="mt-1 text-[11px] tracking-[0.2em] text-ink/55">SCALE 1 : 3</p>
             </div>
           </motion.div>
 
@@ -133,40 +181,54 @@ export default function About() {
 
         <HairlineRule className="my-16" />
 
-        {/* Skills */}
+        {/* Skills, as the drawing's bill of materials */}
         <motion.div {...fadeUp}>
           <Eyebrow>Skills</Eyebrow>
         </motion.div>
-        <div className="mt-10 grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {skillGroups.map((group, i) => (
-            <motion.div
-              key={group.title}
-              initial={{ opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-80px" }}
-              transition={{ duration: 0.5, delay: i * 0.1 }}
-              className="border border-ink/10 rounded-md p-6 bg-cream-raised hover:border-accent/50 hover:shadow-lg hover:shadow-ink/5 transition-all duration-300"
-            >
-              <div className="flex items-center gap-3 mb-5 text-ink/70">
-                {group.icon}
-                <h3 className="font-mono text-xs tracking-[0.2em] uppercase">
-                  {group.title}
-                </h3>
-              </div>
+        <motion.div {...fadeUp} className="mt-10 overflow-x-auto">
+          <table className="w-full min-w-[600px] border-collapse border-[1.5px] border-ink/55 bg-cream-raised/85 text-left">
+            <thead>
+              <tr className="border-b-[1.5px] border-ink/55 font-mono text-[10px] tracking-[0.18em] text-ink/60">
+                <th scope="col" className="w-20 border-r border-ink/30 px-3 py-2 text-center font-medium">ITEM NO.</th>
+                <th scope="col" className="w-36 border-r border-ink/30 px-3 py-2 font-medium">PART NUMBER</th>
+                <th scope="col" className="border-r border-ink/30 px-3 py-2 font-medium">DESCRIPTION</th>
+                <th scope="col" className="w-16 px-3 py-2 text-center font-medium">QTY.</th>
+              </tr>
+            </thead>
+            <tbody>
+              {skillGroups.map((group, i) => (
+                <tr key={group.partNo} className="border-b border-ink/30 last:border-b-0 align-top transition-colors hover:bg-accent/[0.04]">
+                  <td className="border-r border-ink/30 px-3 py-4 text-center font-mono text-sm text-ink/70">{i + 1}</td>
+                  <td className="border-r border-ink/30 px-3 py-4 font-mono text-xs text-ink/70 whitespace-nowrap">{group.partNo}</td>
+                  <td className="border-r border-ink/30 px-3 py-4">
+                    <h3 className="font-display text-base tracking-[0.06em] uppercase text-ink">{group.title}</h3>
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      {group.skills.map((skill) => (
+                        <span
+                          key={skill}
+                          className="px-2.5 py-0.5 font-mono text-xs rounded-sm border border-ink/15 bg-cream text-ink/70 transition-colors hover:border-accent hover:text-accent"
+                        >
+                          {skill}
+                        </span>
+                      ))}
+                    </div>
+                  </td>
+                  <td className="px-3 py-4 text-center font-mono text-sm text-ink/70 tabular-nums">{group.skills.length}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </motion.div>
 
-              <div className="flex flex-wrap gap-2">
-                {group.skills.map((skill) => (
-                  <span
-                    key={skill}
-                    className="px-3 py-1 font-mono text-xs rounded-sm border border-ink/15 bg-cream text-ink/70 transition-colors hover:border-accent hover:text-accent"
-                  >
-                    {skill}
-                  </span>
-                ))}
-              </div>
-            </motion.div>
-          ))}
-        </div>
+        {/* General notes, as on any drawing */}
+        <motion.div {...fadeUp} className="mt-10 max-w-md font-mono text-[11px] leading-relaxed tracking-[0.08em] text-ink/55">
+          <p className="text-ink/70">NOTES:</p>
+          <ol className="mt-1 list-decimal pl-5">
+            <li>ALL DIMENSIONS IN MILLIMETERS.</li>
+            <li>INTERPRET DRAWING PER ASME Y14.5-2018.</li>
+            <li>DETAIL A SHOWN AT SCALE 1:3.</li>
+          </ol>
+        </motion.div>
       </div>
     </section>
   );

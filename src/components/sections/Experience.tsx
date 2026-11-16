@@ -2,6 +2,7 @@
 
 import { motion } from "framer-motion";
 import Eyebrow from "../ui/Eyebrow";
+import MachinedPlate from "../ui/MachinedPlate";
 import WeldTimeline from "../ui/WeldTimeline";
 
 export default function ExperienceSection() {
@@ -59,8 +60,10 @@ export default function ExperienceSection() {
   ];
 
   return (
-    <section id="experience" className="bg-cream-raised text-ink py-32 px-6">
-      <div className="max-w-6xl mx-auto">
+    <section id="experience" className="relative bg-cream-raised text-ink py-32 px-6">
+      <MachinedPlate />
+
+      <div className="relative max-w-6xl mx-auto">
         <motion.div
           initial={{ opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}

@@ -7,6 +7,7 @@ import ProjectGrid from "@/components/projects/ProjectGrid";
 import Extracurriculars from "@/components/sections/Extracurriculars";
 import Contact from "@/components/sections/Contact";
 import Footer from "@/components/layout/Footer";
+import CadReadout from "@/components/ui/CadReadout";
 
 export default function Home() {
   return (
@@ -20,6 +21,7 @@ export default function Home() {
       <Extracurriculars />
       <Contact />
       <Footer />
+      <CadReadout />
     </main>
   );
 }

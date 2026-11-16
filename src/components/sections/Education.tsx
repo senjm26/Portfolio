@@ -2,6 +2,7 @@
 
 import { motion } from "framer-motion";
 import Eyebrow from "../ui/Eyebrow";
+import ComputationPad from "../ui/ComputationPad";
 import WeldTimeline from "../ui/WeldTimeline";
 
 export default function Education() {
@@ -48,7 +49,9 @@ export default function Education() {
 
   return (
     <section id="education" className="relative py-32 px-6 bg-cream text-ink">
-      <div className="max-w-6xl mx-auto">
+      <ComputationPad project="Education" sheet={1} of={1} />
+
+      <div className="relative max-w-6xl mx-auto">
         <motion.div
           initial={{ opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
