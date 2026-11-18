@@ -12,6 +12,7 @@ const START_DELAY = 200; // ms before the laser fires
 const CUT_DURATION = 1300; // ms of actual cutting, shared across contours by length
 const RAPID = 25; // ms the beam is off while jumping to the next contour
 const COOL_DURATION = 800; // ms for a finished kerf to stop glowing
+const PIERCE_MS = 70; // ms the beam flares as it punches through at the start of a contour
 
 const contourCount = nameGlyphs.glyphs.reduce((n, g) => n + g.contours.length, 0);
 /** When the laser finishes the name - anything cut afterwards should start here. */
@@ -23,6 +24,7 @@ interface Segment {
   len: number;
   start: number;
   end: number;
+  pierced: boolean;
 }
 
 export default function LaserCutText() {
@@ -58,7 +60,7 @@ export default function LaserCutText() {
       if (!hot || !kerf) return;
       const len = lengths[i];
       const dur = (len / totalLen) * CUT_DURATION;
-      segments.push({ hot, kerf, len, start: cursor, end: cursor + dur });
+      segments.push({ hot, kerf, len, start: cursor, end: cursor + dur, pierced: false });
       cursor += dur + RAPID;
     });
     const programEnd = cursor;
@@ -75,6 +77,8 @@ export default function LaserCutText() {
     const frame = (now: number) => {
       const t = now - t0;
       let active: { x: number; y: number } | null = null;
+      let travel: { x: number; y: number } | undefined;
+      let piercing = false;
 
       for (const s of segments) {
         if (t < s.start) continue;
@@ -83,18 +87,31 @@ export default function LaserCutText() {
         s.hot.style.strokeDashoffset = offset;
         s.kerf.style.strokeDashoffset = offset;
         if (f < 1) {
-          active = s.hot.getPointAtLength(s.len * f);
+          const at = s.len * f;
+          active = s.hot.getPointAtLength(at);
+          const behind = s.hot.getPointAtLength(Math.max(at - 3, 0));
+          travel = { x: active.x - behind.x, y: active.y - behind.y };
+          piercing = t - s.start < PIERCE_MS;
+          // Punching through the plate throws a burst before the cut gets moving
+          if (!s.pierced) {
+            s.pierced = true;
+            const p = svgToClient(svg, active.x, active.y);
+            if (p) emitSparks(p.x, p.y, 3);
+          }
         } else {
-          s.hot.style.opacity = String(Math.max(1 - (t - s.end) / COOL_DURATION, 0));
+          // The fresh edge cools from orange through dull red as it fades
+          const cool = Math.min((t - s.end) / COOL_DURATION, 1);
+          s.hot.style.opacity = String(1 - cool);
+          s.hot.style.stroke = `rgb(${Math.round(255 - 95 * cool)},${Math.round(122 - 84 * cool)},${Math.round(26 - 14 * cool)})`;
         }
       }
 
       if (active) {
-        const flicker = 0.85 + Math.random() * 0.3;
+        const flicker = (0.85 + Math.random() * 0.3) * (piercing ? 1.7 : 1);
         spot.setAttribute("transform", `translate(${active.x} ${active.y}) scale(${flicker})`);
         spot.style.opacity = "1";
         const p = svgToClient(svg, active.x, active.y);
-        if (p) emitSparks(p.x, p.y);
+        if (p) emitSparks(p.x, p.y, 1, travel);
       } else {
         spot.style.opacity = "0";
       }

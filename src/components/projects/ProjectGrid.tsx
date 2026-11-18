@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useSyncExternalStore } from "react";
 import { motion } from "framer-motion";
 import { projects } from "@/data/projects";
 import ProjectCard from "./ProjectCard";
@@ -8,8 +8,27 @@ import ProjectModal from "./ProjectModal";
 import Eyebrow from "../ui/Eyebrow";
 import WindTunnel from "../ui/WindTunnel";
 
+// The open project lives in the URL (#project-<id>), so a link to the site can
+// open straight onto one project
+const HASH_PREFIX = "#project-";
+const subscribeToHash = (onChange: () => void) => {
+  window.addEventListener("hashchange", onChange);
+  return () => window.removeEventListener("hashchange", onChange);
+};
+const readHash = () => window.location.hash;
+const readServerHash = () => "";
+
+function setOpenIndex(index: number | null) {
+  const url = index === null ? window.location.pathname + window.location.search : HASH_PREFIX + projects[index].id;
+  window.history.replaceState(null, "", url);
+  // replaceState doesn't announce itself, so tell the subscription above
+  window.dispatchEvent(new HashChangeEvent("hashchange"));
+}
+
 export default function ProjectGrid() {
-  const [openIndex, setOpenIndex] = useState<number | null>(null);
+  const hash = useSyncExternalStore(subscribeToHash, readHash, readServerHash);
+  const found = hash.startsWith(HASH_PREFIX) ? projects.findIndex((p) => p.id === hash.slice(HASH_PREFIX.length)) : -1;
+  const openIndex = found >= 0 ? found : null;
 
   return (
     <section

@@ -13,6 +13,7 @@ interface Spark {
 let canvas: HTMLCanvasElement | null = null;
 let ctx: CanvasRenderingContext2D | null = null;
 let raf = 0;
+let lastStep = 0;
 const sparks: Spark[] = [];
 
 function resize() {
@@ -36,18 +37,21 @@ function ensureCanvas() {
   window.addEventListener("resize", resize);
 }
 
-function step() {
+function step(now: number) {
   if (!ctx) return;
+  // Step by elapsed time, in 60 fps frames, so sparks fly the same on any display
+  const k = lastStep ? Math.min((now - lastStep) / (1000 / 60), 3) : 1;
+  lastStep = now;
   ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
   ctx.globalCompositeOperation = "lighter";
   ctx.lineCap = "round";
   for (let i = sparks.length - 1; i >= 0; i--) {
     const s = sparks[i];
-    s.vy += 0.25;
-    s.vx *= 0.985;
-    s.x += s.vx;
-    s.y += s.vy;
-    s.life -= 1;
+    s.vy += 0.25 * k;
+    s.vx *= 0.985 ** k;
+    s.x += s.vx * k;
+    s.y += s.vy * k;
+    s.life -= k;
     if (s.life <= 0) {
       sparks.splice(i, 1);
       continue;
@@ -64,16 +68,30 @@ function step() {
     ctx.stroke();
   }
   raf = sparks.length ? requestAnimationFrame(step) : 0;
+  if (!raf) lastStep = 0;
 }
 
-/** Throw a burst of sparks from a point in viewport (client) coordinates. */
-export function emitSparks(x: number, y: number, intensity = 1) {
+/**
+ * Throw a burst of sparks from a point in viewport (client) coordinates.
+ * With `travel` (the direction the cut is moving), most of them trail back
+ * along the kerf the way dross does behind a moving laser head.
+ */
+export function emitSparks(x: number, y: number, intensity = 1, travel?: { x: number; y: number }) {
+  // The canvas is fixed to the viewport: a cut that has scrolled out of view
+  // shouldn't rain sparks down over whatever is on screen now
+  if (y < -20 || y > window.innerHeight + 20) return;
   ensureCanvas();
   const count = Math.round((4 + Math.random() * 4) * intensity);
+  const back = travel && (travel.x || travel.y) ? Math.atan2(-travel.y, -travel.x) : null;
   for (let i = 0; i < count; i++) {
-    // Most of the dross blows down through the cut; some spits back up off the plate.
-    const down = Math.random() < 0.7;
-    const angle = (down ? 0.15 : -0.85) * Math.PI + Math.random() * Math.PI * 0.7;
+    let angle: number;
+    if (back !== null && Math.random() < 0.65) {
+      angle = back + (Math.random() - 0.5) * Math.PI * 0.55;
+    } else {
+      // Most of the dross blows down through the cut; some spits back up off the plate.
+      const down = Math.random() < 0.7;
+      angle = (down ? 0.15 : -0.85) * Math.PI + Math.random() * Math.PI * 0.7;
+    }
     const speed = 2 + Math.random() * 6;
     const maxLife = 20 + Math.random() * 35;
     sparks.push({ x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, life: maxLife, maxLife });

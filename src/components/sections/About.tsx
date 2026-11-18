@@ -185,21 +185,24 @@ export default function About() {
         <motion.div {...fadeUp}>
           <Eyebrow>Skills</Eyebrow>
         </motion.div>
-        <motion.div {...fadeUp} className="mt-10 overflow-x-auto">
-          <table className="w-full min-w-[600px] border-collapse border-[1.5px] border-ink/55 bg-cream-raised/85 text-left">
+        <motion.div {...fadeUp} className="mt-10">
+          {/* On phones the part number column drops out so the table fits the screen */}
+          <table className="w-full border-collapse border-[1.5px] border-ink/55 bg-cream-raised/85 text-left">
             <thead>
               <tr className="border-b-[1.5px] border-ink/55 font-mono text-[10px] tracking-[0.18em] text-ink/60">
-                <th scope="col" className="w-20 border-r border-ink/30 px-3 py-2 text-center font-medium">ITEM NO.</th>
-                <th scope="col" className="w-36 border-r border-ink/30 px-3 py-2 font-medium">PART NUMBER</th>
+                <th scope="col" className="w-12 sm:w-20 border-r border-ink/30 px-2 sm:px-3 py-2 text-center font-medium">
+                  ITEM<span className="hidden sm:inline"> NO.</span>
+                </th>
+                <th scope="col" className="hidden sm:table-cell w-36 border-r border-ink/30 px-3 py-2 font-medium">PART NUMBER</th>
                 <th scope="col" className="border-r border-ink/30 px-3 py-2 font-medium">DESCRIPTION</th>
-                <th scope="col" className="w-16 px-3 py-2 text-center font-medium">QTY.</th>
+                <th scope="col" className="w-12 sm:w-16 px-2 sm:px-3 py-2 text-center font-medium">QTY.</th>
               </tr>
             </thead>
             <tbody>
               {skillGroups.map((group, i) => (
                 <tr key={group.partNo} className="border-b border-ink/30 last:border-b-0 align-top transition-colors hover:bg-accent/[0.04]">
-                  <td className="border-r border-ink/30 px-3 py-4 text-center font-mono text-sm text-ink/70">{i + 1}</td>
-                  <td className="border-r border-ink/30 px-3 py-4 font-mono text-xs text-ink/70 whitespace-nowrap">{group.partNo}</td>
+                  <td className="border-r border-ink/30 px-2 sm:px-3 py-4 text-center font-mono text-sm text-ink/70">{i + 1}</td>
+                  <td className="hidden sm:table-cell border-r border-ink/30 px-3 py-4 font-mono text-xs text-ink/70 whitespace-nowrap">{group.partNo}</td>
                   <td className="border-r border-ink/30 px-3 py-4">
                     <h3 className="font-display text-base tracking-[0.06em] uppercase text-ink">{group.title}</h3>
                     <div className="mt-3 flex flex-wrap gap-2">
@@ -213,7 +216,7 @@ export default function About() {
                       ))}
                     </div>
                   </td>
-                  <td className="px-3 py-4 text-center font-mono text-sm text-ink/70 tabular-nums">{group.skills.length}</td>
+                  <td className="px-2 sm:px-3 py-4 text-center font-mono text-sm text-ink/70 tabular-nums">{group.skills.length}</td>
                 </tr>
               ))}
             </tbody>

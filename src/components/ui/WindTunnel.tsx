@@ -19,10 +19,12 @@ const PUFF_SPEED = 85; // px per second in the free stream
 const PUFF_PERIOD = 150; // distance between puffs in the free stream, px
 const PUFF_LENGTH = 0.55; // share of each period a puff covers
 const PUFF_LEVELS = 6; // brightness steps a puff is drawn in
-const PUFF_MAX_ALPHA = 0.5; // middle of a puff in fast air
+const PUFF_MAX_ALPHA = 0.42; // middle of a puff in fast air
 const GUIDE_ALPHA = 0.06; // the faint full streamline under the puffs
 const WAKE_AMPLITUDE = 7; // px the smoke churns sideways in a card's wake
 const STALL_FADE_POINTS = 28; // steps over which a line fades into a card's face
+const INTRO_SPEED = 1100; // px of flow per second as the smoke first fills the tunnel
+const INTRO_FADE = 140; // px of flow over which the leading edge of the smoke fades in
 const HOVER_BOOST = 2.4; // flow-rate multiplier while a card is hovered, like turning up the fan
 const COLOR = "31,95,174"; // machine blue
 const FAST_COLOR = "36,118,228"; // a brighter blue where the air speeds up
@@ -279,6 +281,30 @@ export default function WindTunnel({ className = "" }: { className?: string }) {
     let rate = 1;
     let targetRate = 1;
     let lastNow = 0;
+    // How far along the flow the smoke has got since the tunnel was switched on;
+    // Infinity once it has filled the section
+    let front = reduce ? Infinity : 0;
+    let maxT = 0;
+
+    // The faint guide lines leave out the wakes, where the smoke churns, and stop
+    // short of a card face where a stalled line fades out
+    const buildGuide = (limit: number) => {
+      const path = new Path2D();
+      for (const { xs, ys, ts, wake, stalled } of lines) {
+        const end = stalled ? xs.length - STALL_FADE_POINTS / 2 : xs.length;
+        let pen = false;
+        for (let i = 0; i < end && ts[i] <= limit; i++) {
+          if (wake[i] > 0.15) {
+            pen = false;
+            continue;
+          }
+          if (pen) path.lineTo(xs[i], ys[i]);
+          else path.moveTo(xs[i], ys[i]);
+          pen = true;
+        }
+      }
+      return path;
+    };
 
     // Each line is drawn faintly end to end, with brighter puffs of smoke riding
     // along it. A puff covers the points whose flow time falls in a window that
@@ -308,14 +334,15 @@ export default function WindTunnel({ className = "" }: { className?: string }) {
           return ys[i] + k * WAKE_AMPLITUDE * churn;
         };
         let open: Path2D | null = null;
-        for (let i = 1; i < n; i++) {
+        for (let i = 1; i < n && ts[i] <= front; i++) {
           const s = ((((ts[i] - phase) % PUFF_PERIOD) + PUFF_PERIOD) % PUFF_PERIOD) / PUFF_PERIOD;
           // Brightest in the middle of a puff, stronger where the air is fast,
           // and fading out where a line runs into a card's face
           const shape = s < PUFF_LENGTH ? Math.sin((Math.PI * s) / PUFF_LENGTH) : 0;
           const fast = Math.min(speed[i] / 1.8, 1);
           const fade = stalled ? Math.min(1, (n - 1 - i) / STALL_FADE_POINTS) : 1;
-          const value = shape * (0.55 + 0.45 * fast) * fade;
+          const lead = Math.min(1, (front - ts[i]) / INTRO_FADE);
+          const value = shape * (0.55 + 0.45 * fast) * fade * lead;
           if (value < 0.08) {
             open = null;
             continue;
@@ -339,6 +366,11 @@ export default function WindTunnel({ className = "" }: { className?: string }) {
       lastNow = now;
       rate += (targetRate - rate) * Math.min(1, dt * 3);
       sec += dt * rate;
+      if (front < maxT) {
+        front += dt * INTRO_SPEED;
+        if (front >= maxT) front = Infinity;
+        guide = buildGuide(front);
+      }
       draw();
       raf = requestAnimationFrame(frame);
     };
@@ -376,22 +408,8 @@ export default function WindTunnel({ className = "" }: { className?: string }) {
       for (let y = RAKE_SPACING / 2; y < h; y += RAKE_SPACING) lines.push(traceStreamline(field, obstacles, y, w, h));
       // Stagger neighbouring lines a little so the puffs don't march in vertical ranks
       offsets = lines.map((_, i) => Math.sin(i * 0.9) * PUFF_PERIOD * 0.12);
-      // The faint guide lines leave out the wakes, where the smoke churns, and stop
-      // short of a card face where a stalled line fades out
-      guide = new Path2D();
-      for (const { xs, ys, wake, stalled } of lines) {
-        const end = stalled ? xs.length - STALL_FADE_POINTS / 2 : xs.length;
-        let pen = false;
-        for (let i = 0; i < end; i++) {
-          if (wake[i] > 0.15) {
-            pen = false;
-            continue;
-          }
-          if (pen) guide.lineTo(xs[i], ys[i]);
-          else guide.moveTo(xs[i], ys[i]);
-          pen = true;
-        }
-      }
+      maxT = Math.max(...lines.map((l) => l.ts[l.ts.length - 1] + INTRO_FADE));
+      guide = buildGuide(front);
 
       if (reduce) {
         // A still picture of the streamlines instead of moving smoke

@@ -43,10 +43,17 @@ export default function ProjectCard({
           {project.description[0]}
         </p>
 
-        {project.tools[0] && (
-          <span className="self-start font-mono text-[10px] tracking-[0.15em] uppercase px-2 py-1 rounded-sm border border-ink/15 text-ink/50">
-            {project.tools[0]}
-          </span>
+        {project.tools.length > 0 && (
+          <div className="flex flex-wrap gap-1.5">
+            {project.tools.map((tool) => (
+              <span
+                key={tool}
+                className="font-mono text-[10px] tracking-[0.15em] uppercase px-2 py-1 rounded-sm border border-ink/15 text-ink/50"
+              >
+                {tool}
+              </span>
+            ))}
+          </div>
         )}
       </div>
     </button>

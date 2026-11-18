@@ -8,6 +8,7 @@ import {
   useMotionValueEvent,
   useReducedMotion,
   useScroll,
+  useSpring,
   useTransform,
 } from "framer-motion";
 
@@ -377,17 +378,21 @@ export default function WeldTimeline({
   });
   // The weld only ever advances: scrolling back up leaves the bead in place,
   // and once the pass reaches the end it stays finished
-  const progress = useMotionValue(0);
+  const target = useMotionValue(0);
   const [done, setDone] = useState(false);
   const advance = (v: number) => {
-    if (v <= progress.get()) return;
-    progress.set(v);
-    if (v >= 0.995) setDone(true);
+    if (v > target.get()) target.set(v);
   };
   useMotionValueEvent(scrollYProgress, "change", advance);
   useEffect(() => advance(scrollYProgress.get()));
+  // A scroll wheel moves the page in jumps, but a torch travels steadily: the
+  // weld follows the furthest point scrolled to on a spring with no overshoot
+  const progress = useSpring(target, { stiffness: 50, damping: 17, restDelta: 0.0005 });
+  useMotionValueEvent(progress, "change", (v) => {
+    if (v >= 0.995) setDone(true);
+  });
 
-  const beadHeight = useTransform(progress, (v) => `${v * 100}%`);
+  const beadHeight = useTransform(progress, (v) => `${Math.min(v, 1) * 100}%`);
   // The torch and its glow stop on the last rosette rather than running on into
   // the margin below it that's only there for the heat tint
   const trackH = useMotionValue(0);

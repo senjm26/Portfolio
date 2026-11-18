@@ -53,8 +53,15 @@ export default function Hero() {
           />
         </div>
 
+        {/* Who this is and what they're after, for a reader with thirty seconds */}
+        <p className="mt-6 font-mono text-[11px] md:text-xs leading-relaxed tracking-[0.22em] uppercase text-off-white/75">
+          {siteConfig.discipline} · {siteConfig.school}
+          <br />
+          <span className="text-off-white">{siteConfig.seeking}</span>
+        </p>
+
         {/* Buttons cut by the same laser, right after the name */}
-        <div className="mt-12 flex justify-center gap-4 flex-wrap">
+        <div className="mt-10 flex justify-center gap-4 flex-wrap">
           <LaserCutButton href={siteConfig.resumeHref} icon={<FileDown size={16} />} delay={NAME_CUT_MS}>
             Resume
           </LaserCutButton>

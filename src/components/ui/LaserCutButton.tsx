@@ -72,6 +72,7 @@ export default function LaserCutButton({
     }
 
     let raf = 0;
+    let pierced = false;
     const t0 = performance.now();
     const frame = (now: number) => {
       const t = now - t0 - delay;
@@ -82,10 +83,15 @@ export default function LaserCutButton({
         kerf.style.strokeDashoffset = offset;
         if (f < 1) {
           const p = hot.getPointAtLength(len * f);
+          const behind = hot.getPointAtLength(Math.max(len * f - 3, 0));
           spot.setAttribute("transform", `translate(${p.x} ${p.y}) scale(${0.85 + Math.random() * 0.3})`);
           spot.style.opacity = "1";
           const c = svgToClient(svg, p.x, p.y);
-          if (c) emitSparks(c.x, c.y, 0.6);
+          if (c) {
+            // A burst as the beam punches through, then sparks trailing back along the cut
+            emitSparks(c.x, c.y, pierced ? 0.6 : 2, pierced ? { x: p.x - behind.x, y: p.y - behind.y } : undefined);
+            pierced = true;
+          }
         } else {
           spot.style.opacity = "0";
           label.style.opacity = "1";

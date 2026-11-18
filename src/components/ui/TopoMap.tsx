@@ -109,7 +109,7 @@ function drawMap(canvas: HTMLCanvasElement, w: number, h: number, cards: Rect[])
         }
       }
     }
-    ctx.strokeStyle = `rgba(${TOPO},${index ? 0.34 : 0.17})`;
+    ctx.strokeStyle = `rgba(${TOPO},${index ? 0.28 : 0.14})`;
     ctx.lineWidth = index ? 1.3 : 0.8;
     ctx.stroke();
   }

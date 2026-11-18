@@ -28,9 +28,16 @@ const handLettering = Architects_Daughter({
   preload: false,
 });
 
+const description = `${siteConfig.discipline} at ${siteConfig.school}. ${siteConfig.seeking}.`;
+
 export const metadata: Metadata = {
-  title: siteConfig.name,
-  description: siteConfig.discipline,
+  title: `${siteConfig.name} | ${siteConfig.discipline}`,
+  description,
+  openGraph: {
+    title: `${siteConfig.name} | ${siteConfig.discipline}`,
+    description,
+    type: "website",
+  },
 };
 
 export default function RootLayout({

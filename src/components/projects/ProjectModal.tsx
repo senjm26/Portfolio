@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { X } from "lucide-react";
+import { Check, Link2, X } from "lucide-react";
 import { Project } from "@/data/projects";
 import SpecRow from "../ui/SpecRow";
 import Eyebrow from "../ui/Eyebrow";
@@ -28,6 +28,18 @@ export default function ProjectModal({
 }) {
   const [expandedImage, setExpandedImage] = useState<string | null>(null);
   const [drawingIndex, setDrawingIndex] = useState<number | null>(null);
+  const [copied, setCopied] = useState(false);
+
+  // The address bar already points at this project (see ProjectGrid)
+  const copyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1600);
+    } catch {
+      // Clipboard blocked: the link is still in the address bar
+    }
+  };
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -64,14 +76,24 @@ export default function ProjectModal({
             <ArrowButton direction="right" onClick={onNext} />
           </div>
 
-          <button
-            type="button"
-            onClick={onClose}
-            className="w-10 h-10 flex items-center justify-center rounded-full bg-cream border border-ink/15 text-ink hover:text-accent hover:border-accent transition"
-            aria-label="Close"
-          >
-            <X size={18} />
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={copyLink}
+              className="h-10 px-4 flex items-center gap-2 rounded-full bg-cream border border-ink/15 font-mono text-[11px] tracking-[0.15em] uppercase text-ink/80 hover:text-accent hover:border-accent transition"
+            >
+              {copied ? <Check size={14} /> : <Link2 size={14} />}
+              <span aria-live="polite">{copied ? "Copied" : "Copy link"}</span>
+            </button>
+            <button
+              type="button"
+              onClick={onClose}
+              className="w-10 h-10 flex items-center justify-center rounded-full bg-cream border border-ink/15 text-ink hover:text-accent hover:border-accent transition"
+              aria-label="Close"
+            >
+              <X size={18} />
+            </button>
+          </div>
         </div>
 
         <div className="p-6 md:p-10">
@@ -135,7 +157,10 @@ export default function ProjectModal({
 
           {/* Spec strip */}
           <div className="mt-10 max-w-md">
+            <SpecRow label="Category" value={project.categoryLabel} />
+            <SpecRow label="Type" value={project.partType} />
             <SpecRow label={toolsLabel} value={project.tools.join(", ") || "-"} />
+            {project.timeframe && <SpecRow label="Year" value={project.timeframe} />}
           </div>
 
           {/* Write-up */}
