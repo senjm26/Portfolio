@@ -2,6 +2,8 @@
 
 import CADViewer from "../cad/CADViewer";
 
+// Each viewer takes an equal share of the row and the full height of its parent.
+// min-w-0 stops a canvas from sizing itself off its own default width.
 export default function ProjectViewer3D({
   modelPath,
   explodedModelPath,
@@ -13,14 +15,14 @@ export default function ProjectViewer3D({
   cameraMargin?: number;
 }) {
   return (
-    <div
-      className={`grid gap-4 w-full h-full ${
-        explodedModelPath ? "md:grid-cols-2" : "grid-cols-1"
-      }`}
-    >
-      <CADViewer modelPath={modelPath} cameraMargin={cameraMargin} />
+    <div className="flex flex-col md:flex-row gap-4 w-full h-full">
+      <div className="flex-1 min-w-0 h-full">
+        <CADViewer modelPath={modelPath} cameraMargin={cameraMargin} />
+      </div>
       {explodedModelPath && (
-        <CADViewer modelPath={explodedModelPath} cameraMargin={cameraMargin} />
+        <div className="flex-1 min-w-0 h-full">
+          <CADViewer modelPath={explodedModelPath} cameraMargin={cameraMargin} />
+        </div>
       )}
     </div>
   );

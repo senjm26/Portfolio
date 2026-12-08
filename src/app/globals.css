@@ -8,6 +8,7 @@
   --ink: #15171a;
   --accent: #1f5fae; /* machine blue, dark enough for text on light steel */
   --accent-bright: #4c9dff; /* brighter blue for dark surfaces and glows */
+  --laser: #ff7a2e; /* the hot orange of the hero's laser cut, used sparingly below it */
 
   /* Dark theme (Hero + Footer bookends) */
   --charcoal: #17191c;
@@ -32,6 +33,7 @@
   --color-ink: var(--ink);
   --color-accent: var(--accent);
   --color-accent-bright: var(--accent-bright);
+  --color-laser: var(--laser);
   --color-charcoal: var(--charcoal);
   --color-charcoal-raised: var(--charcoal-raised);
   --color-off-white: var(--off-white);
@@ -136,6 +138,22 @@ section {
   }
 }
 
+/* A soft band of light that slides across the hero plate every few seconds */
+.plate-sheen {
+  background: linear-gradient(100deg, transparent 35%, rgba(255, 255, 255, 0.14) 50%, transparent 65%);
+  background-size: 250% 100%;
+  background-position: 120% 0;
+  mix-blend-mode: screen;
+  animation: plate-sheen 9s ease-in-out 1.5s infinite;
+}
+@keyframes plate-sheen {
+  0% { background-position: 120% 0; }
+  45%, 100% { background-position: -20% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .plate-sheen { animation: none; opacity: 0; }
+}
+
 /* Hero subtitle - white like the cooled laser cuts around it */
 .laser-text {
   color: #f4f4f2;
@@ -209,4 +227,91 @@ section {
   50% { filter: brightness(1.06); transform: translate(-50%, -50%) scale(1.03); }
   75% { filter: brightness(0.96); transform: translate(-50%, -50%) scale(0.97); }
   100% { filter: brightness(1.04); transform: translate(-50%, -50%) scale(1.02); }
+}
+
+/* ---- Touches that carry the hero's laser cut down into the page ---- */
+
+/* Section heading bar: a short beam running from machine blue to laser orange */
+.laser-bar {
+  background: linear-gradient(90deg, var(--accent), var(--accent-bright) 55%, var(--laser));
+  box-shadow: 0 0 10px rgba(255, 122, 46, 0.45);
+}
+
+/* Cards get two cut corner marks, like registration marks on a sheet; on hover
+   the edge heats up to laser orange */
+.cut-card {
+  position: relative;
+  transition: border-color 0.25s, box-shadow 0.25s, transform 0.25s;
+}
+.cut-card::before,
+.cut-card::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  width: 14px;
+  height: 14px;
+  border-color: var(--accent);
+  pointer-events: none;
+  transition: width 0.25s, height 0.25s, border-color 0.25s, filter 0.25s;
+}
+.cut-card::before {
+  top: 7px;
+  left: 7px;
+  border-top: 2px solid;
+  border-left: 2px solid;
+}
+.cut-card::after {
+  bottom: 7px;
+  right: 7px;
+  border-bottom: 2px solid;
+  border-right: 2px solid;
+}
+.cut-card:hover,
+.cut-card:focus-visible {
+  border-color: rgba(255, 122, 46, 0.65);
+  box-shadow: 0 0 0 1px rgba(255, 122, 46, 0.35), 0 14px 32px -12px rgba(255, 122, 46, 0.45);
+  transform: translateY(-2px);
+}
+.cut-card:hover::before,
+.cut-card:hover::after,
+.cut-card:focus-visible::before,
+.cut-card:focus-visible::after {
+  width: 24px;
+  height: 24px;
+  border-color: var(--laser);
+  filter: drop-shadow(0 0 4px rgba(255, 122, 46, 0.9));
+}
+
+/* Headline numbers, shaded like light catching a machined edge */
+.hot-number {
+  background: linear-gradient(180deg, var(--accent-bright), var(--accent) 70%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* A small piece of the hero plate, for panels that need a dark backdrop */
+.metal-tile {
+  background-color: var(--charcoal);
+  background-image: linear-gradient(rgba(10, 11, 12, 0.5), rgba(10, 11, 12, 0.5)), url("/images/background-960.webp");
+  background-size: cover;
+  background-position: center;
+}
+
+/* Lettering cut through a metal tile: an outline with a faint blue glow */
+.cut-text {
+  color: transparent;
+  -webkit-text-stroke: 1.25px rgba(244, 244, 242, 0.9);
+  text-shadow: 0 0 14px rgba(76, 157, 255, 0.35);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cut-card,
+  .cut-card::before,
+  .cut-card::after {
+    transition: none;
+  }
+  .cut-card:hover {
+    transform: none;
+  }
 }

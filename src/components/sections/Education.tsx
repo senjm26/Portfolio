@@ -2,7 +2,6 @@
 
 import { motion } from "framer-motion";
 import Eyebrow from "../ui/Eyebrow";
-import ComputationPad from "../ui/ComputationPad";
 import WeldTimeline from "../ui/WeldTimeline";
 
 export default function Education() {
@@ -48,8 +47,7 @@ export default function Education() {
   ];
 
   return (
-    <section id="education" className="relative py-32 px-6 bg-cream text-ink">
-      <ComputationPad project="Education" sheet={1} of={1} />
+    <section id="education" className="relative py-20 px-6 bg-cream text-ink">
 
       <div className="relative max-w-6xl mx-auto">
         <motion.div
@@ -73,7 +71,7 @@ export default function Education() {
               className="relative pl-8 md:pl-16"
             >
               {/* Card */}
-              <div className="group border border-ink/10 rounded-md p-5 md:p-8 hover:border-accent/50 hover:shadow-lg hover:shadow-ink/5 transition-all duration-300 bg-cream-raised">
+              <div className="group border border-ink/10 rounded-md p-5 md:p-8 bg-cream-raised">
                 {/* Top Row */}
                 <div className="flex flex-col md:flex-row md:justify-between md:items-start gap-4">
                   <div>
@@ -93,7 +91,7 @@ export default function Education() {
                   {edu.highlights.map((item, i) => (
                     <span
                       key={`${edu.school}-highlight-${i}`}
-                      className="font-mono text-xs px-3 py-1 rounded-sm border border-ink/15 text-ink/70 transition-colors group-hover:border-accent/30"
+                      className="text-sm font-medium px-3 py-1 rounded-sm bg-ink/[0.06] text-ink/80"
                     >
                       {item}
                     </span>
@@ -103,7 +101,7 @@ export default function Education() {
                 {/* Coursework */}
                 {edu.coursework.length > 0 && (
                   <div className="mt-8">
-                    <p className="font-mono text-xs uppercase tracking-[0.25em] text-ink/40 mb-4">
+                    <p className="font-semibold text-ink mb-3">
                       Relevant Coursework
                     </p>
 
@@ -111,7 +109,7 @@ export default function Education() {
                       {edu.coursework.map((course, i) => (
                         <span
                           key={`${edu.school}-course-${i}`}
-                          className="font-mono text-xs px-3 py-1 rounded-sm border border-ink/15 text-ink/60 transition-colors group-hover:border-accent/30"
+                          className="text-sm px-3 py-1 rounded-sm bg-ink/[0.04] text-ink/75"
                         >
                           {course}
                         </span>

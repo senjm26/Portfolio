@@ -1,76 +1,64 @@
-import { PenTool, Wrench, MonitorCog } from "lucide-react";
+"use client";
+
+import { motion } from "framer-motion";
+import Eyebrow from "../ui/Eyebrow";
+
+// Shown in the Manufacturing section at the top of the page
+export const manufacturingSkills = [
+  "Time Studies",
+  "Lean Manufacturing (5S, 8 Wastes)",
+  "Process Improvement",
+  "Manual Machining",
+  "CNC Machining",
+  "Mastercam",
+  "Fabrication",
+  "Carbon Fiber",
+  "Welding",
+  "3D Printing",
+  "Product Development & Launch",
+];
+
+// Everything else
+const skillGroups = [
+  {
+    title: "Design & Analysis",
+    skills: ["SolidWorks", "Siemens NX", "GD&T", "SolidWorks Simulation", "Ansys Mechanical", "Star-CCM+", "Simcenter HEEDS"],
+  },
+  {
+    title: "Technical Tools",
+    skills: ["Microsoft Copilot AI Builder", "Python", "Microsoft Office", "Google Workspace"],
+  },
+  {
+    title: "Professional",
+    skills: ["Leadership", "Public Speaking", "Communication", "Teamwork", "Customer Service"],
+  },
+];
 
 export default function Skills() {
-  const skillGroups = [
-    {
-      title: "Design & CAD",
-      icon: <PenTool size={18} strokeWidth={1.8} />,
-      skills: [
-        "Siemens NX",
-        "SolidWorks",
-        "SolidWorks Simulation",
-        "GD&T",
-      ],
-    },
-    {
-      title: "Manufacturing",
-      icon: <Wrench size={18} strokeWidth={1.8} />,
-      skills: [
-        "Manual Machining",
-        "Mastercam",
-        "Welding",
-        "Lean Manufacturing",
-        "Product Development & Launch",
-      ],
-    },
-    {
-      title: "Technical Tools",
-      icon: <MonitorCog size={18} strokeWidth={1.8} />,
-      skills: [
-        "Python",
-        "Google Workspace",
-        "Microsoft Suite",
-        "Customer Service",
-      ],
-    },
-  ];
-
   return (
-    <section
-      id="skills"
-      className="relative py-32 px-6 bg-neutral-50 text-black border-t border-black/10"
-    >
-      <div className="max-w-6xl mx-auto">
-        
-        {/* Header */}
-        <div className="mb-20">
-          <p className="text-md tracking-[0.35em] uppercase text-black/80 mb-6">
-            Skills
-          </p>
-        </div>
+    <section id="skills" className="relative py-20 px-6 bg-cream text-ink">
+      <div className="relative max-w-6xl mx-auto">
+        <motion.div
+          initial={{ opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-80px" }}
+          transition={{ duration: 0.6 }}
+        >
+          <Eyebrow>Skills</Eyebrow>
+        </motion.div>
 
-        {/* Skill Cards */}
-        <div className="grid md:grid-cols-3 gap-10">
-          {skillGroups.map((group, index) => (
+        <div className="mt-12 grid gap-6 md:grid-cols-3">
+          {skillGroups.map((group) => (
             <div
-              key={index}
-              className="border border-black/10 rounded-2xl p-8 hover:shadow-md transition"
+              key={group.title}
+              className="rounded-md border border-ink/10 p-6 bg-cream-raised"
             >
-              {/* Title + Icon */}
-              <div className="flex items-center gap-3 mb-6">
-                <div className="text-black/70">
-                  {group.icon}
-                </div>
-                <h3 className="text-xl font-semibold">
-                  {group.title}
-                </h3>
-              </div>
-
-              <div className="flex flex-wrap gap-3">
-                {group.skills.map((skill, i) => (
+              <h3 className="font-display text-xl text-ink">{group.title}</h3>
+              <div className="mt-4 flex flex-wrap gap-2">
+                {group.skills.map((skill) => (
                   <span
-                    key={i}
-                    className="px-3 py-1 text-sm rounded-md border border-black/10 bg-black/[0.03]"
+                    key={skill}
+                    className="px-3 py-1.5 rounded-sm text-[0.95rem] font-medium bg-ink/[0.06] text-ink/80"
                   >
                     {skill}
                   </span>

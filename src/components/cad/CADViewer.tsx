@@ -12,10 +12,12 @@ export default function CADViewer({
   cameraMargin?: number;
 }) {
   return (
-    <div className="w-full h-full bg-[#d5d8dc] rounded-xl shadow-inner overflow-hidden">
-  <div className="w-full h-full p-3">
+    // The canvas is pinned to this box rather than sized by its contents, so it
+    // always fills the frame it's given
+    <div className="relative w-full h-full min-h-[260px] bg-[#d5d8dc] rounded-xl shadow-inner overflow-hidden">
+  <div className="absolute inset-3">
       <Canvas
-      style={{ width: "100%", height: "100%" }}
+      style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }}
         camera={{ fov: 45, position: [0, 0, 6] }}
         dpr={[1, 1.5]}
         gl={{

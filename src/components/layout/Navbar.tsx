@@ -6,12 +6,14 @@ import { Menu, X } from "lucide-react"
 import { siteConfig } from "@/data/site"
 import LaserCutButton from "../ui/LaserCutButton"
 
+// Plain labels a first-time visitor can read at a glance
 const links = [
-  { href: "#about", label: "About" },
-  { href: "#portfolio", label: "Portfolio" },
-  { href: "#experience", label: "Experience" },
+  { href: "#manufacturing", label: "Experience" },
+  { href: "/projects/press-brake-calculator", label: "Time Study Calculator" },
+  { href: "#projects", label: "Projects" },
+  { href: "#skills", label: "Skills" },
   { href: "#education", label: "Education" },
-  { href: "#extracurriculars", label: "Extracurriculars" },
+  { href: "#about", label: "About" },
 ]
 
 export default function Navbar() {
@@ -54,9 +56,9 @@ export default function Navbar() {
         </a>
 
         {/* Center - Desktop Links */}
-        <div className="hidden lg:flex absolute left-1/2 -translate-x-1/2 items-center gap-9 text-off-white/75 font-mono text-xs tracking-[0.2em] uppercase">
+        <div className="hidden lg:flex absolute left-1/2 -translate-x-1/2 items-center gap-6 xl:gap-9 text-off-white/75 font-mono text-xs tracking-[0.2em] uppercase">
           {links.map((link) => (
-            <a key={link.href} href={link.href} className="hover:text-accent-bright transition-colors duration-200">
+            <a key={link.href} href={link.href} className="whitespace-nowrap hover:text-accent-bright transition-colors duration-200">
               {link.label}
             </a>
           ))}

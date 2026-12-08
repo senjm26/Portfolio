@@ -19,7 +19,7 @@ export const siteConfig: SiteConfig = {
   monogram: "Jay Sen",
   discipline: "Mechanical Engineering Student",
   school: "Rensselaer Polytechnic Institute",
-  seeking: "Seeking manufacturing and mechanical design internships",
+  seeking: "Seeking manufacturing and production engineering internships",
   location: "Pennsylvania, United States",
   email: "senjm26@gmail.com",
   resumeHref: "/resume.pdf",

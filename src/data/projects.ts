@@ -6,6 +6,10 @@
 // parts-gallery section - only shows when parts.length > 1).
 // "images" = supplementary visuals (renders, plots, drawings) that do NOT
 // count toward the parts chip.
+//
+// Projects with category "manufacturing" are listed first, under their own
+// heading. "featured" gives a project the wide card at the top; "highlights" are
+// its headline numbers, shown in place of a photo until there is one.
 
 export interface ProjectPart {
   label: string;
@@ -29,9 +33,71 @@ export interface Project {
   images?: string[];
   drawingImages?: string[];
   parts?: ProjectPart[];
+  featured?: boolean;
+  highlights?: { value: string; label: string }[];
+  page?: string; // a standalone page with more on the project, e.g. an interactive demo
+  imageAlt?: string; // describes renderImage; defaults to the title
+  imageCover?: string; // fill the card with the photo, cropped around this CSS object-position
 }
 
 export const projects: Project[] = [
+  {
+    id: "time-study-calculators",
+    title: "Time Studies & Job Time Calculators",
+    category: "manufacturing",
+    categoryLabel: "Manufacturing",
+    tools: ["Time Studies", "Lean Manufacturing", "Copilot AI Builder"],
+    partType: "Process Improvement",
+    timeframe: "Summer 2026, Cleaveland/Price",
+    featured: true,
+    page: "/projects/press-brake-calculator",
+    highlights: [
+      { value: "180+", label: "Time studies run" },
+      { value: "30+", label: "Operators timed" },
+      { value: "2", label: "Job time calculators built" },
+      { value: "2", label: "AI agents built" },
+    ],
+    description: [
+      "As a production engineering intern at Cleaveland/Price, I ran 180+ time studies across press brakes, saws, CNC mills, CNC lathes, and cabinet assembly, timing 30+ operators and breaking each job into setup, per-part run time, and cleanup.",
+      "I audited standard job times against actual times to flag discrepancies, then built two job time calculators that estimate production time from part characteristics and process parameters. They replaced judgment-based estimates to support more reliable routing and quoting.",
+      "To make the data usable, I built two AI agents in Microsoft Copilot AI Builder that merge individual time-study files into one dataset and trend job time against material and thickness. The shop-floor findings also fed facility planning for a new building and floor layout.",
+    ],
+  },
+  {
+    id: "trail-bridge",
+    title: "Eagle Scout Trail Bridge",
+    category: "manufacturing",
+    categoryLabel: "Build & Leadership",
+    tools: ["Design & Build", "Project Management", "Crew Leadership"],
+    partType: "Structure",
+    timeframe: "2025",
+    renderImage: "/images/bridge.jpeg",
+    imageAlt: "Jay Sen in Scout uniform standing on the finished trail bridge in Boyce Park",
+    imageCover: "50% 45%",
+    highlights: [
+      { value: "10 × 3 ft", label: "Trail bridge built" },
+      { value: "Lead", label: "Planned the build and led the crew" },
+      { value: "3", label: "Trail user groups: hikers, bikers, riders" },
+    ],
+    description: [
+      "For my Eagle Scout project I designed and built a 10 × 3 ft trail bridge in Boyce Park, Monroeville, PA, used by hikers, mountain bikers, and horse riders.",
+      "I ran it from design through build: planning the bridge and the materials, then organizing and leading the volunteer crew that built it.",
+      "The bridge is in use today, and the project was featured in the Allegheny County Parks Foundation's June 2025 newsletter.",
+    ],
+  },
+  {
+    id: "machined-lightsaber",
+    title: "Machined Lightsaber Replica",
+    category: "manufacturing",
+    categoryLabel: "Manufacturing",
+    tools: ["Manual Machining", "CNC Machining"],
+    partType: "Single Part",
+    renderImage: "/images/lightsaber.jpeg",
+    description: [
+      "A machined replica of a lightsaber hilt from Star Wars, built in an engineering processes class.",
+      "The pictured piece was manually machined; a second copy was produced on a CNC. Emphasis on tolerances, surface finish, and mastery of manufacturing technique.",
+    ],
+  },
   {
     id: "silent-float",
     title: "Toilet Fill Valve",
@@ -88,20 +154,6 @@ export const projects: Project[] = [
     images: ["/images/truss1.png", "/images/truss1.1.png"],
   },
   {
-    id: "machined-lightsaber",
-    title: "Machined Lightsaber Replica",
-    category: "manufacturing",
-    categoryLabel: "Manufacturing",
-    tools: ["Manual Machining", "CNC Machining"],
-    partType: "Single Part",
-    renderImage: "/images/lightsaber.jpeg",
-    description: [
-      "A machined replica of a lightsaber hilt from Star Wars, built in an engineering processes class.",
-      "The pictured piece was manually machined; a second copy was produced on a CNC. Emphasis on tolerances, surface finish, and mastery of manufacturing technique.",
-    ],
-  },
-
-  {
     id: "multi-element-wing",
     title: "Multi-Element Wing Aero Package",
     category: "aerodynamics",
@@ -112,7 +164,6 @@ export const projects: Project[] = [
     description: [
       "Leading a 5-person aerodynamics sub-team at Rensselaer Motorsport (FSAE) to design and optimize a multi-element front/rear wing for the team's upcoming car.",
       "Scope spans CFD-driven element shaping and optimization, structural integration with the rear wing truss, and manufacturing of the carbon fiber aero components.",
-      "Cover image is pending - the real CFD render will go here once it's ready.",
     ],
   },
 

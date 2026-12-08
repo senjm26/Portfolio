@@ -3,60 +3,6 @@
 import Image from "next/image";
 import { motion } from "framer-motion";
 import Eyebrow from "../ui/Eyebrow";
-import DrawingSheet from "../ui/DrawingSheet";
-import HairlineRule from "../ui/HairlineRule";
-
-// Skills, listed as the bill of materials on the About sheet
-const skillGroups = [
-  {
-    partNo: "SK-100-CAD",
-    title: "Design & CAD",
-    skills: [
-      "Siemens NX",
-      "SolidWorks",
-      "SolidWorks Simulation",
-      "Ansys Mechanical",
-      "Star-CCM+",
-      "Simcenter HEEDS",
-      "GD&T",
-    ],
-  },
-  {
-    partNo: "SK-200-MFG",
-    title: "Manufacturing",
-    skills: [
-      "Manual Machining",
-      "Mastercam",
-      "Welding",
-      "Carbon Fiber",
-      "3D Printing",
-      "Lean Manufacturing",
-      "Product Development & Launch",
-    ],
-  },
-  {
-    partNo: "SK-300-TEC",
-    title: "Technical Tools",
-    skills: [
-      "Python",
-      "Artificial Intelligence (AI)",
-      "Google Workspace",
-      "Microsoft Office",
-    ],
-  },
-  {
-    partNo: "SK-400-PRO",
-    title: "Professional Skills",
-    skills: [
-      "Leadership",
-      "Public Speaking",
-      "Customer Service",
-      "Personal Care Services",
-      "Communication",
-      "Teamwork",
-    ],
-  },
-];
 
 const fadeUp = {
   initial: { opacity: 0, y: 24 },
@@ -90,10 +36,8 @@ export default function About() {
   return (
     <section
       id="about"
-      className="relative py-32 px-6 bg-cream text-ink"
+      className="relative py-20 px-6 bg-cream text-ink"
     >
-      <DrawingSheet title="ABOUT" sheet={1} />
-
       <div className="relative max-w-6xl mx-auto">
         <motion.div {...fadeUp}>
           <Eyebrow>About</Eyebrow>
@@ -179,59 +123,6 @@ export default function About() {
           </motion.div>
         </div>
 
-        <HairlineRule className="my-16" />
-
-        {/* Skills, as the drawing's bill of materials */}
-        <motion.div {...fadeUp}>
-          <Eyebrow>Skills</Eyebrow>
-        </motion.div>
-        <motion.div {...fadeUp} className="mt-10">
-          {/* On phones the part number column drops out so the table fits the screen */}
-          <table className="w-full border-collapse border-[1.5px] border-ink/55 bg-cream-raised/85 text-left">
-            <thead>
-              <tr className="border-b-[1.5px] border-ink/55 font-mono text-[10px] tracking-[0.18em] text-ink/60">
-                <th scope="col" className="w-12 sm:w-20 border-r border-ink/30 px-2 sm:px-3 py-2 text-center font-medium">
-                  ITEM<span className="hidden sm:inline"> NO.</span>
-                </th>
-                <th scope="col" className="hidden sm:table-cell w-36 border-r border-ink/30 px-3 py-2 font-medium">PART NUMBER</th>
-                <th scope="col" className="border-r border-ink/30 px-3 py-2 font-medium">DESCRIPTION</th>
-                <th scope="col" className="w-12 sm:w-16 px-2 sm:px-3 py-2 text-center font-medium">QTY.</th>
-              </tr>
-            </thead>
-            <tbody>
-              {skillGroups.map((group, i) => (
-                <tr key={group.partNo} className="border-b border-ink/30 last:border-b-0 align-top transition-colors hover:bg-accent/[0.04]">
-                  <td className="border-r border-ink/30 px-2 sm:px-3 py-4 text-center font-mono text-sm text-ink/70">{i + 1}</td>
-                  <td className="hidden sm:table-cell border-r border-ink/30 px-3 py-4 font-mono text-xs text-ink/70 whitespace-nowrap">{group.partNo}</td>
-                  <td className="border-r border-ink/30 px-3 py-4">
-                    <h3 className="font-display text-base tracking-[0.06em] uppercase text-ink">{group.title}</h3>
-                    <div className="mt-3 flex flex-wrap gap-2">
-                      {group.skills.map((skill) => (
-                        <span
-                          key={skill}
-                          className="px-2.5 py-0.5 font-mono text-xs rounded-sm border border-ink/15 bg-cream text-ink/70 transition-colors hover:border-accent hover:text-accent"
-                        >
-                          {skill}
-                        </span>
-                      ))}
-                    </div>
-                  </td>
-                  <td className="px-2 sm:px-3 py-4 text-center font-mono text-sm text-ink/70 tabular-nums">{group.skills.length}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </motion.div>
-
-        {/* General notes, as on any drawing */}
-        <motion.div {...fadeUp} className="mt-10 max-w-md font-mono text-[11px] leading-relaxed tracking-[0.08em] text-ink/55">
-          <p className="text-ink/70">NOTES:</p>
-          <ol className="mt-1 list-decimal pl-5">
-            <li>ALL DIMENSIONS IN MILLIMETERS.</li>
-            <li>INTERPRET DRAWING PER ASME Y14.5-2018.</li>
-            <li>DETAIL A SHOWN AT SCALE 1:3.</li>
-          </ol>
-        </motion.div>
       </div>
     </section>
   );

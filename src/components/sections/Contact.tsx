@@ -24,7 +24,7 @@ export default function Contact() {
   return (
     <section
       id="contact"
-      className="relative py-32 px-6 blueprint text-white overflow-hidden"
+      className="relative py-20 px-6 bg-cream text-ink overflow-hidden"
     >
       <div className="relative max-w-6xl mx-auto grid md:grid-cols-2 gap-24 items-start">
         {/* LEFT SIDE */}
@@ -34,20 +34,22 @@ export default function Contact() {
           viewport={{ once: true, margin: "-80px" }}
           transition={{ duration: 0.6 }}
         >
-          <Eyebrow light>Contact</Eyebrow>
+          <Eyebrow>Contact</Eyebrow>
 
-          <h2 className="font-display mt-6 text-4xl md:text-5xl leading-tight mb-6 text-white">
-            Let&apos;s build something exceptional.
-          </h2>
-
-          <p className="text-white/75 leading-relaxed mb-12 max-w-150">
-            I am open to engineering opportunities, internships, and design
-            projects.
+          <p className="font-display mt-8 text-2xl md:text-3xl leading-tight mb-4 text-ink">
+            Hiring for a manufacturing or production internship?
           </p>
 
-          <div className="space-y-3 text-white/65 font-mono text-sm">
-            <p>{siteConfig.location}</p>
-            <p>{siteConfig.email}</p>
+          <p className="text-ink/75 text-lg leading-relaxed mb-10 max-w-150">
+            I&apos;m looking for a manufacturing, production, or mechanical
+            engineering internship. Email me or send a message here.
+          </p>
+
+          <div className="space-y-1">
+            <a href={`mailto:${siteConfig.email}`} className="text-lg font-semibold text-accent underline decoration-accent/30 underline-offset-4 hover:decoration-accent">
+              {siteConfig.email}
+            </a>
+            <p className="text-ink/65">{siteConfig.location}</p>
           </div>
 
           <div className="mt-10 flex items-center gap-8">
@@ -55,7 +57,7 @@ export default function Contact() {
               href={siteConfig.resumeHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-2 font-mono text-xs tracking-[0.15em] uppercase text-white/85 hover:text-[#a9cdff] transition"
+              className="flex items-center gap-2 font-semibold text-ink hover:text-accent transition"
             >
               <FileDown size={18} />
               Resume
@@ -65,7 +67,7 @@ export default function Contact() {
               href={siteConfig.linkedinUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-2 font-mono text-xs tracking-[0.15em] uppercase text-white/85 hover:text-[#a9cdff] transition"
+              className="flex items-center gap-2 font-semibold text-ink hover:text-accent transition"
             >
               <Linkedin size={18} />
               LinkedIn
@@ -81,30 +83,30 @@ export default function Contact() {
           viewport={{ once: true, margin: "-80px" }}
           transition={{ duration: 0.6, delay: 0.1 }}
         >
-          <p className="mb-8 font-mono text-[11px] tracking-[0.3em] uppercase text-white/60">Request for quote · RFQ-001</p>
+          <p className="mb-6 font-display text-xl text-ink">Send a message</p>
           {showSuccess ? (
-            <div className="border border-white/30 rounded-md p-10">
+            <div className="border border-ink/15 rounded-md p-10 bg-cream-raised">
               <p className="text-xl font-medium mb-4">
                 Message sent successfully.
               </p>
 
               <button
                 onClick={() => setShowSuccess(false)}
-                className="font-mono text-xs uppercase tracking-[0.15em] underline hover:text-[#a9cdff] transition"
+                className="font-semibold text-accent underline underline-offset-4"
               >
                 Send another message
               </button>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} className="space-y-10">
-              <div className="space-y-8">
+            <form onSubmit={handleSubmit} className="space-y-6">
+              <div className="space-y-4">
                 <div>
                   <input
                     type="text"
                     name="name"
                     placeholder="Name"
                     required
-                    className="w-full border-b border-white/35 py-3 text-lg bg-transparent focus:outline-none focus:border-white transition placeholder:text-white/50"
+                    className="w-full border border-ink/20 rounded-sm px-4 py-3 text-lg bg-cream-raised focus:outline-none focus:border-accent transition placeholder:text-ink/45"
                   />
                 </div>
 
@@ -114,7 +116,7 @@ export default function Contact() {
                     name="email"
                     placeholder="Email"
                     required
-                    className="w-full border-b border-white/35 py-3 text-lg bg-transparent focus:outline-none focus:border-white transition placeholder:text-white/50"
+                    className="w-full border border-ink/20 rounded-sm px-4 py-3 text-lg bg-cream-raised focus:outline-none focus:border-accent transition placeholder:text-ink/45"
                   />
                   <ValidationError prefix="Email" field="email" errors={state.errors} />
                 </div>
@@ -125,7 +127,7 @@ export default function Contact() {
                     name="subject"
                     placeholder="Subject"
                     required
-                    className="w-full border-b border-white/35 py-3 text-lg bg-transparent focus:outline-none focus:border-white transition placeholder:text-white/50"
+                    className="w-full border border-ink/20 rounded-sm px-4 py-3 text-lg bg-cream-raised focus:outline-none focus:border-accent transition placeholder:text-ink/45"
                   />
                 </div>
 
@@ -135,7 +137,7 @@ export default function Contact() {
                     placeholder="Message"
                     rows={4}
                     required
-                    className="w-full border-b border-white/35 py-3 text-lg bg-transparent focus:outline-none focus:border-white transition resize-none placeholder:text-white/50"
+                    className="w-full border border-ink/20 rounded-sm px-4 py-3 text-lg bg-cream-raised focus:outline-none focus:border-accent transition resize-none placeholder:text-ink/45"
                   />
                   <ValidationError prefix="Message" field="message" errors={state.errors} />
                 </div>
@@ -144,7 +146,7 @@ export default function Contact() {
               <button
                 type="submit"
                 disabled={state.submitting}
-                className="mt-6 px-8 py-3 border border-white/50 rounded-sm font-mono text-xs tracking-[0.15em] uppercase hover:border-white hover:bg-white/10 hover:text-[#a9cdff] transition"
+                className="px-8 py-3 rounded-sm bg-accent font-semibold text-white hover:bg-ink transition disabled:opacity-60"
               >
                 {state.submitting ? "Sending..." : "Send Message"}
               </button>

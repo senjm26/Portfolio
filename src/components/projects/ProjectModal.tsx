@@ -1,10 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Check, Link2, X } from "lucide-react";
+import { X } from "lucide-react";
 import { Project } from "@/data/projects";
 import SpecRow from "../ui/SpecRow";
-import Eyebrow from "../ui/Eyebrow";
 import ArrowButton from "../ui/ArrowButton";
 import dynamic from "next/dynamic";
 
@@ -28,18 +27,6 @@ export default function ProjectModal({
 }) {
   const [expandedImage, setExpandedImage] = useState<string | null>(null);
   const [drawingIndex, setDrawingIndex] = useState<number | null>(null);
-  const [copied, setCopied] = useState(false);
-
-  // The address bar already points at this project (see ProjectGrid)
-  const copyLink = async () => {
-    try {
-      await navigator.clipboard.writeText(window.location.href);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1600);
-    } catch {
-      // Clipboard blocked: the link is still in the address bar
-    }
-  };
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -76,24 +63,14 @@ export default function ProjectModal({
             <ArrowButton direction="right" onClick={onNext} />
           </div>
 
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={copyLink}
-              className="h-10 px-4 flex items-center gap-2 rounded-full bg-cream border border-ink/15 font-mono text-[11px] tracking-[0.15em] uppercase text-ink/80 hover:text-accent hover:border-accent transition"
-            >
-              {copied ? <Check size={14} /> : <Link2 size={14} />}
-              <span aria-live="polite">{copied ? "Copied" : "Copy link"}</span>
-            </button>
-            <button
-              type="button"
-              onClick={onClose}
-              className="w-10 h-10 flex items-center justify-center rounded-full bg-cream border border-ink/15 text-ink hover:text-accent hover:border-accent transition"
-              aria-label="Close"
-            >
-              <X size={18} />
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="w-10 h-10 flex items-center justify-center rounded-full bg-cream border border-ink/15 text-ink hover:text-accent hover:border-accent transition"
+            aria-label="Close"
+          >
+            <X size={18} />
+          </button>
         </div>
 
         <div className="p-6 md:p-10">
@@ -134,14 +111,31 @@ export default function ProjectModal({
               <div className="w-full h-[280px] md:h-[380px]">
                 <img
                   src={project.renderImage}
-                  alt={project.title}
+                  alt={project.imageAlt ?? project.title}
                   className="w-full h-full object-contain rounded-md border border-ink/10 bg-cream"
                 />
               </div>
-            ) : (
-              <div className="w-full h-[280px] md:h-[380px] rounded-md border border-ink/10 bg-cream flex items-center justify-center font-mono text-xs tracking-[0.25em] uppercase text-ink/30">
-                No Render Available
-              </div>
+            ) : project.highlights ? (
+              // No photo yet: the headline numbers stand in for one
+              <dl className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                {project.highlights.map((h) => (
+                  <div key={h.label} className="rounded-md border border-ink/10 bg-cream p-4">
+                    <dd className="font-display text-3xl text-accent">{h.value}</dd>
+                    <dt className="mt-1 text-sm text-ink/70">{h.label}</dt>
+                  </div>
+                ))}
+              </dl>
+            ) : null}
+
+            {project.renderImage && !project.modelPath && project.highlights && (
+              <dl className="mt-4 grid grid-cols-2 md:grid-cols-4 gap-4">
+                {project.highlights.map((h) => (
+                  <div key={h.label} className="rounded-md border border-ink/10 bg-cream p-4">
+                    <dd className="font-display text-3xl text-accent">{h.value}</dd>
+                    <dt className="mt-1 text-sm text-ink/70">{h.label}</dt>
+                  </div>
+                ))}
+              </dl>
             )}
           </div>
 
@@ -172,10 +166,19 @@ export default function ProjectModal({
             ))}
           </div>
 
+          {project.page && (
+            <a
+              href={project.page}
+              className="mt-8 inline-flex rounded-md bg-accent px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#184d8f] transition-colors"
+            >
+              Try the press brake calculator demo
+            </a>
+          )}
+
           {/* Parts gallery */}
           {partsCount > 1 && (
             <div className="mt-10">
-              <Eyebrow>{partsCount} Parts</Eyebrow>
+              <h3 className="font-display text-xl text-ink">{partsCount} Parts</h3>
               <div className="mt-4 grid grid-cols-2 md:grid-cols-3 gap-4">
                 {project.parts!.map((part) => (
                   <div key={part.label} className="rounded-md border border-ink/10 p-3">

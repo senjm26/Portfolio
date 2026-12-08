@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "test": "node --test --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/lib/*.test.ts",
     "gen:name": "node scripts/generate-name-glyphs.mjs",
     "predev": "npm run gen:name",
     "prebuild": "npm run gen:name"
@@ -17,7 +18,7 @@
     "@react-three/fiber": "^9.5.0",
     "framer-motion": "^12.42.2",
     "lucide-react": "^0.564.0",
-    "next": "^16.2.10",
+    "next": "^16.4.6",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
     "react-type-animation": "^3.2.0",

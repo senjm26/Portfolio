@@ -2,11 +2,10 @@
 
 import { useSyncExternalStore } from "react";
 import { motion } from "framer-motion";
-import { projects } from "@/data/projects";
+import { Project, projects } from "@/data/projects";
 import ProjectCard from "./ProjectCard";
 import ProjectModal from "./ProjectModal";
 import Eyebrow from "../ui/Eyebrow";
-import WindTunnel from "../ui/WindTunnel";
 
 // The open project lives in the URL (#project-<id>), so a link to the site can
 // open straight onto one project
@@ -25,6 +24,36 @@ function setOpenIndex(index: number | null) {
   window.dispatchEvent(new HashChangeEvent("hashchange"));
 }
 
+// Opens a project's popup from anywhere on the page
+const openProject = (project: Project) => setOpenIndex(projects.indexOf(project));
+
+// Manufacturing projects sit in the Manufacturing section at the top of the page
+// (Manufacturing.tsx), one full-width card each; this section has the rest
+const manufacturing = projects.filter((p) => p.category === "manufacturing");
+const designAndAnalysis = projects.filter((p) => p.category !== "manufacturing");
+
+// The featured project is shown by the calculator showcase at the top of the
+// Manufacturing section, so the list below it leaves it out
+const manufacturingList = manufacturing.filter((p) => !p.featured);
+
+export function ManufacturingProjects() {
+  return (
+    <div className="grid gap-6">
+      {manufacturingList.map((project, i) => (
+        <motion.div
+          key={project.id}
+          initial={{ opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-80px" }}
+          transition={{ duration: 0.5, delay: (i % 2) * 0.1 }}
+        >
+          <ProjectCard project={project} wide onClick={() => openProject(project)} />
+        </motion.div>
+      ))}
+    </div>
+  );
+}
+
 export default function ProjectGrid() {
   const hash = useSyncExternalStore(subscribeToHash, readHash, readServerHash);
   const found = hash.startsWith(HASH_PREFIX) ? projects.findIndex((p) => p.id === hash.slice(HASH_PREFIX.length)) : -1;
@@ -33,36 +62,28 @@ export default function ProjectGrid() {
   return (
     <section
       id="portfolio"
-      className="relative py-32 px-6 bg-cream text-ink"
+      className="relative py-20 px-6 bg-cream text-ink"
     >
-      {/* Air flows through the section and around each card */}
-      <div className="absolute inset-0">
-        <WindTunnel className="block w-full h-full" />
-      </div>
-
       <div className="relative max-w-6xl mx-auto">
         <motion.div
-          data-flow-obstacle
-          className="w-fit"
           initial={{ opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-80px" }}
           transition={{ duration: 0.6 }}
         >
-          <Eyebrow>Engineering Portfolio</Eyebrow>
+          <Eyebrow>Design & Analysis Projects</Eyebrow>
         </motion.div>
 
-        <div className="mt-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {projects.map((project, i) => (
+        <div className="mt-12 grid grid-cols-1 md:grid-cols-2 gap-6">
+          {designAndAnalysis.map((project, i) => (
             <motion.div
               key={project.id}
-              data-flow-obstacle
               initial={{ opacity: 0, y: 24 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-80px" }}
-              transition={{ duration: 0.5, delay: (i % 3) * 0.1 }}
+              transition={{ duration: 0.5, delay: (i % 2) * 0.1 }}
             >
-              <ProjectCard project={project} onClick={() => setOpenIndex(i)} />
+              <ProjectCard project={project} onClick={() => openProject(project)} />
             </motion.div>
           ))}
         </div>
