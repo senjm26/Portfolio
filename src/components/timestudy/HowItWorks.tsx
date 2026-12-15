@@ -28,7 +28,11 @@ function Sub({ title, children }: { title: string; children: React.ReactNode }) 
 
 export default function HowItWorks() {
   const firstPart = analysis.stepStats.setup["Make first part (read drawing, write/adjust program, trial bends)"];
-  const scrap = Object.values(analysis.byMaterial).map((m) => m.scrapRatePct);
+  // Share of all jobs that scrapped a piece while dialing in, as "about 3 in 10"
+  const byMaterial = Object.values(analysis.byMaterial);
+  const jobsWithScrap =
+    byMaterial.reduce((a, m) => a + (m.pctJobsWithScrap / 100) * m.studies, 0) / byMaterial.reduce((a, m) => a + m.studies, 0);
+  const qc = analysis.stepStats.setup["First part inspection (QC)"];
   const ex = model.workedExample;
 
   return (
@@ -59,7 +63,7 @@ export default function HowItWorks() {
               </li>
               <li>
                 <strong className="text-ink">Thickness:</strong> thicker parts are heavier, need a bigger die with a
-                longer stroke, and are slower to hammer.
+                longer stroke, and take longer to hammer out when they&apos;re over-bent.
               </li>
               <li>
                 <strong className="text-ink">Material:</strong> {model.baselineMaterial.toLowerCase()} is the baseline.
@@ -83,18 +87,19 @@ export default function HowItWorks() {
       <Sub title="How accurate it is">
         <Prose>
           <p>
-            Across the {meta.studyCount} demo studies, the predicted total job time is off by about{" "}
-            {Math.round(analysis.meanTotalErrorPct)}% on average from the measured standard time. The setup model
-            explains {Math.round(model.setupSeconds.r2 * 100)}% of the variation in setup time (R²{" "}
-            {twoPlaces(model.setupSeconds.r2)}) and the per-part model {Math.round(model.secondsPerPart.r2 * 100)}% (R²{" "}
-            {twoPlaces(model.secondsPerPart.r2)}). {analysis.hiddenFactors}
+            On total job time the calculator is off by about {Math.round(analysis.meanTotalErrorPct)}% on average, and{" "}
+            {Math.round(analysis.within10Pct)}% of studies come within 10%. Time per part fits well (R² ={" "}
+            {twoPlaces(model.secondsPerPart.r2)}). Setup is harder (R² = {twoPlaces(model.setupSeconds.r2)}) because
+            much of it depends on things the calculator doesn&apos;t ask about, like hunting for tooling, scrapping a
+            piece or two while dialing in, or a tight-tolerance part. Part size isn&apos;t an input either, and a big
+            copper part takes longer than a small one. Adding size and a tolerance class would be the next step.
           </p>
         </Prose>
       </Sub>
 
       <Details
         title="Which steps actually change"
-        summary="Most steps take about the same time on every job. A few, like installing tooling and making the first part, drive the differences."
+        summary={`Most steps take about the same time on every job. A few drive the differences, and a ${Math.round(qc.std)} s spread makes QC inspection one of them.`}
       >
         <Split>
           <Prose>
@@ -108,13 +113,17 @@ export default function HowItWorks() {
             <ul className="list-disc pl-5 space-y-2">
               <li>Installing the punch and die, mostly when the right tooling wasn&apos;t at the rack</li>
               <li>
-                Making the first part, from {Math.floor(firstPart.min / 60)} to {Math.ceil(firstPart.max / 60)} minutes
-                depending on bends, material and how much trial and error it took
+                Making the first part, from about {Math.round(firstPart.min / 60)} to {Math.round(firstPart.max / 60)}{" "}
+                minutes. This is where the operator dials in the program, and it&apos;s the only place scrap happened.
+                On about {Math.round(jobsWithScrap * 10)} in 10 jobs, 1 or 2 pieces came out of tolerance and
+                couldn&apos;t be saved. Once the first part was right, every part after it was good.
               </li>
               <li>Both first-part inspections, especially on tight-tolerance parts that needed a height gauge</li>
               <li>
-                Inspecting each part during the run. Run steps stay steady from part to part within a job, except
-                inspection, which jumps whenever an angle needs hammering. Hammering ½&Prime; material takes a while.
+                Inspecting each part during the run. A good part only needs a quick check with a template or angle
+                finder, which takes a few seconds. An over-bent part has to be hammered out, which takes a while on
+                thick material. An under-bent part goes back in the press for another hit. Every other run step stays
+                steady from part to part.
               </li>
             </ul>
           </Prose>
@@ -138,8 +147,7 @@ export default function HowItWorks() {
             <p>
               Least squares picks the weights that make predicted times as close as possible to the measured ones by
               keeping the sum of (actual − predicted)² as small as possible. Setup and time per part are each fitted on
-              their own. Time per part uses good parts only, so scrap (about {Math.round(Math.min(...scrap))} to{" "}
-              {Math.round(Math.max(...scrap))}%) is already built in.
+              their own. Scrap only happened while dialing in the first part, so its time is already part of setup.
             </p>
           </Prose>
           <WeightsTable />
@@ -221,7 +229,7 @@ function VariabilityChart() {
 // Setup and cleanup steps count as variable on cv or on a large spread in seconds. The
 // thresholds are read from the dataset's own note ("variable if cv > 0.3 or std > 30 s").
 const [CV_LIMIT, STD_LIMIT] = (() => {
-  const m = analysis.stepStatsNote.match(/cv > ([d.]+) or std > ([d.]+) s/);
+  const m = analysis.stepStatsNote.match(/cv > ([\d.]+) or std > ([\d.]+) s/);
   return m ? [Number(m[1]), Number(m[2])] : [Infinity, Infinity];
 })();
 
@@ -345,10 +353,9 @@ function WorkedExample() {
   const others = meta.materials
     .filter((m) => m !== ex.material)
     .map((m) => ({ m, min: Math.round(predictJobTime(model, { ...inputs, material: m as Material }).totalSeconds / 60) }));
-  const othersText =
-    others.every((o) => o.min === others[0].min)
-      ? `about ${others[0].min} min in ${others.map((o) => o.m.toLowerCase()).join(" or ")}`
-      : others.map((o) => `about ${o.min} min in ${o.m.toLowerCase()}`).join(" and ");
+  const lo = Math.min(...others.map((o) => o.min));
+  const hi = Math.max(...others.map((o) => o.min));
+  const othersText = `about ${lo === hi ? lo : `${lo} to ${hi}`} min in ${others.map((o) => o.m.toLowerCase()).join(" or ")}`;
 
   const lines = [
     { label: "Setup", text: `${equation(modelTerms(model.setupSeconds, inputs), inputs, 0)} = ${group(p.setupSeconds, 0)} s (${minutes(p.setupSeconds)} min)` },

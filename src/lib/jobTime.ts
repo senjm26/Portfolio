@@ -159,10 +159,41 @@ export function median(values: number[]): number {
   return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
 }
 
-// Inspections over twice the study's median: usually a bend hammered back into tolerance
+// Inspections over twice the study's median: an angle fixed at inspection
 export function isLongInspection(seconds: number, inspectionTimes: number[]): boolean {
   return seconds > 2 * median(inspectionTimes);
 }
+
+// "1 part over-bent; ..." -> 1, from a study's observations (0 when not mentioned)
+export function bentPartCount(observations: string[], kind: "over-bent" | "under-bent"): number {
+  const line = observations.find((o) => o.includes(kind));
+  return line ? Number(line.match(/\d+/)?.[0] ?? 0) : 0;
+}
+
+export type AngleFix = "over-bent" | "under-bent" | "angle fixed";
+
+// The observations count over-bent and under-bent parts but don't say which part each
+// was. Hammering out takes longer than a re-hit, so the longest inspections go to the
+// over-bent parts, the next to the under-bent ones; any extra long ones stay generic.
+export function angleFixes(inspectionTimes: number[], observations: string[]): (AngleFix | null)[] {
+  const over = bentPartCount(observations, "over-bent");
+  const under = bentPartCount(observations, "under-bent");
+  const fixes: (AngleFix | null)[] = inspectionTimes.map(() => null);
+  inspectionTimes
+    .map((seconds, i) => ({ seconds, i }))
+    .filter(({ seconds }) => isLongInspection(seconds, inspectionTimes))
+    .sort((a, b) => b.seconds - a.seconds)
+    .forEach(({ i }, rank) => {
+      fixes[i] = rank < over ? "over-bent" : rank < over + under ? "under-bent" : "angle fixed";
+    });
+  return fixes;
+}
+
+export const ANGLE_FIX_LABELS: Record<AngleFix, string> = {
+  "over-bent": "over-bent, hammered out",
+  "under-bent": "under-bent, re-hit",
+  "angle fixed": "angle fixed at inspection",
+};
 
 // Air-bending force: tons per foot = 575 × t² / V × material factor, with the V-die
 // opening V = 8t, which simplifies to 71.875 × t × factor

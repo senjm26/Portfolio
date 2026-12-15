@@ -130,10 +130,11 @@ test("copper takes longer than aluminum and steel for the same job", () => {
 test("the page's small model file matches the full dataset", () => {
   assert.deepEqual(small.meta, data.meta);
   assert.deepEqual(small.model, data.model);
-  const { meanTotalErrorPct, ...analysis } = small.analysis;
+  const { meanTotalErrorPct, within10Pct, ...analysis } = small.analysis;
   assert.deepEqual(analysis, data.analysis);
-  // The stat card rounds this to ~7%
-  assert.equal(Math.round(meanTotalErrorPct), 7);
+  // The stat card rounds this to ~6%
+  assert.equal(Math.round(meanTotalErrorPct), 6);
+  assert.equal(within10Pct, 80);
 });
 
 test("predictions land near the studies' standard times", () => {
@@ -183,14 +184,15 @@ test("flags inspections over twice the median", () => {
 test("studies use the new fields and their totals agree", () => {
   for (const s of data.studies) {
     assert.ok(!("partLengthIn" in s), `${s.id} still has partLengthIn`);
-    const { cycles, cycleScrapped } = s.run;
-    assert.equal(cycleScrapped.length, cycles.length, s.id);
-    assert.equal(cycleScrapped.filter(Boolean).length, s.partsScrapped, s.id);
-    // quantity counts good parts only; scrapped parts are run on top
-    assert.equal(cycles.length - s.partsScrapped, s.quantity, s.id);
+    assert.ok(!("cycleScrapped" in s.run), `${s.id} still has cycleScrapped`);
+    assert.ok(!("secondsPerGoodPart" in s.totals), `${s.id} still has secondsPerGoodPart`);
+    // Scrap only happens while dialing in the first part: every run cycle is a good part
+    const { cycles } = s.run;
+    assert.equal(cycles.length, s.quantity, s.id);
+    assert.ok(s.partsScrapped >= 0 && s.partsScrapped <= 2, s.id);
     const run = cycleTotals(cycles).reduce((a, b) => a + b, 0);
     assert.equal(run, s.totals.runSeconds, s.id);
-    assert.ok(close(run / s.quantity, s.totals.secondsPerGoodPart, 0.06), s.id);
+    assert.ok(close(run / s.quantity, s.totals.secondsPerPart, 0.06), s.id);
     assert.equal(s.totals.setupSeconds + s.totals.runSeconds + s.totals.cleanupSeconds, s.totals.standardSeconds, s.id);
     assert.ok(data.meta.machines.includes(s.machine), s.id);
   }

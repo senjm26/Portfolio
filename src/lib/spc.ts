@@ -1,6 +1,6 @@
 // Statistical process control for the time studies: individuals and moving range (I-MR)
-// charts and a scrap p-chart. Pure functions, tested in spc.test.ts.
-import { cycleTotals, predictJobTime, type JobTimeModel, type Material } from "./jobTime.ts";
+// charts. Pure functions, tested in spc.test.ts.
+import { angleFixes, cycleTotals, predictJobTime, type AngleFix, type JobTimeModel, type Material } from "./jobTime.ts";
 
 // Standard I-MR constants for a moving range of 2: 3 / d2 = 2.66, D4 = 3.267
 export const IMR_E2 = 2.66;
@@ -36,9 +36,9 @@ export interface SpcStudy {
   thicknessIn: number;
   bendsPerPart: number;
   quantity: number;
-  partsScrapped: number;
-  run: { cycles: number[][]; cycleScrapped: boolean[] };
+  run: { steps: string[]; cycles: number[][] };
   delays: { note: string }[];
+  observations: string[];
   totals: { standardSeconds: number; delaySeconds: number };
 }
 
@@ -95,32 +95,20 @@ export function jobPerformance(studies: SpcStudy[], model: JobTimeModel) {
 // Chart 2: one study's cycle totals, part by part
 export const MIN_CYCLES_FOR_IMR = 8;
 
-export function withinJob(study: Pick<SpcStudy, "run">) {
-  const totals = cycleTotals(study.run.cycles);
+// Each cycle also carries what happened at inspection when it ran long, for the labels
+export function withinJob(study: Pick<SpcStudy, "run" | "observations">) {
+  const { steps, cycles } = study.run;
+  const totals = cycleTotals(cycles);
   if (totals.length < MIN_CYCLES_FOR_IMR) return null;
   const limits = imrLimits(totals);
+  const inspectRow = steps.indexOf("Inspect part");
+  const fixes: (AngleFix | null)[] =
+    inspectRow >= 0 ? angleFixes(cycles.map((c) => c[inspectRow]), study.observations) : totals.map(() => null);
   return {
     totals,
     limits,
     movingRanges: movingRanges(totals),
-    scrapped: study.run.cycleScrapped,
+    fixes,
     flagged: totals.map((t) => outsideLimits(t, limits)),
   };
-}
-
-// Chart 3: share of parts run that were scrapped. Limits widen for small jobs.
-export function scrapPChart(studies: SpcStudy[]) {
-  const sorted = [...studies].sort(byDateThenId);
-  const scrapped = sorted.reduce((a, s) => a + s.partsScrapped, 0);
-  const run = sorted.reduce((a, s) => a + s.quantity + s.partsScrapped, 0);
-  const pBar = scrapped / run;
-  const points = sorted.map((s) => {
-    const n = s.quantity + s.partsScrapped;
-    const p = s.partsScrapped / n;
-    const sigma = Math.sqrt((pBar * (1 - pBar)) / n);
-    const ucl = pBar + 3 * sigma;
-    const lcl = Math.max(0, pBar - 3 * sigma);
-    return { id: s.id, date: s.date, p, n, scrapped: s.partsScrapped, ucl, lcl, flagged: p > ucl || p < lcl };
-  });
-  return { pBar, points };
 }

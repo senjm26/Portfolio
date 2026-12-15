@@ -92,7 +92,7 @@
     ]
   },
   "model": {
-    "method": "Ordinary least squares regression, fitted separately for setup time (seconds per job) and run time per good part (run seconds / good quantity, so scrap is built in). Delays are excluded.",
+    "method": "Ordinary least squares regression, fitted separately for setup time (seconds per job) and run time per part (run seconds / quantity). Scrap only happened while dialing in the first part, so its time is part of setup. Delays are excluded.",
     "features": {
       "intercept": "Fixed time every job has regardless of the part",
       "bends": "Bends per part",
@@ -103,45 +103,45 @@
     "baselineMaterial": "Aluminum",
     "setupSeconds": {
       "coefficients": {
-        "intercept": 1000.848,
-        "bends": 115.028,
-        "thicknessIn": 549.213,
-        "material:Copper": 191.409,
-        "material:Steel": -118.001
+        "intercept": 1128.765,
+        "bends": 84.556,
+        "thicknessIn": 275.253,
+        "material:Copper": 139.508,
+        "material:Steel": -148.439
       },
       "standardErrors": {
-        "intercept": 55.22,
-        "bends": 14.667,
-        "thicknessIn": 180.53,
-        "material:Copper": 45.555,
-        "material:Steel": 46.564
+        "intercept": 49.447,
+        "bends": 10.777,
+        "thicknessIn": 179.633,
+        "material:Copper": 38.222,
+        "material:Steel": 36.216
       },
-      "r2": 0.615,
-      "meanAbsPctError": 7.7,
-      "residualStdSeconds": 168.1
+      "r2": 0.584,
+      "meanAbsPctError": 7.3,
+      "residualStdSeconds": 134.2
     },
     "secondsPerPart": {
       "coefficients": {
-        "intercept": 11.764,
-        "bends": 8.601,
-        "thicknessIn": 49.286,
-        "material:Copper": 20.418,
-        "material:Steel": 6.259
+        "intercept": 5.102,
+        "bends": 7.235,
+        "thicknessIn": 47.345,
+        "material:Copper": 10.882,
+        "material:Steel": 4.932
       },
       "standardErrors": {
-        "intercept": 2.28,
-        "bends": 0.606,
-        "thicknessIn": 7.454,
-        "material:Copper": 1.881,
-        "material:Steel": 1.923
+        "intercept": 1.728,
+        "bends": 0.377,
+        "thicknessIn": 6.277,
+        "material:Copper": 1.336,
+        "material:Steel": 1.266
       },
-      "r2": 0.85,
-      "meanAbsPctError": 10.9,
-      "residualStdSeconds": 6.9
+      "r2": 0.866,
+      "meanAbsPctError": 9.2,
+      "residualStdSeconds": 4.7
     },
     "cleanupSeconds": {
       "coefficients": {
-        "intercept": 119
+        "intercept": 117
       },
       "note": "Cleanup was consistent and did not depend on the inputs, so it uses the average."
     },
@@ -152,147 +152,147 @@
       "thicknessIn": 0.25,
       "bends": 3,
       "quantity": 20,
-      "setupSeconds": 1675,
-      "secondsPerPart": 70.3,
-      "cleanupSeconds": 119,
-      "totalSeconds": 3200
+      "setupSeconds": 1591,
+      "secondsPerPart": 49.5,
+      "cleanupSeconds": 117,
+      "totalSeconds": 2698
     }
   },
   "analysis": {
     "stepStats": {
       "setup": {
         "Get work order": {
-          "mean": 14.7,
-          "std": 3,
+          "mean": 14.3,
+          "std": 2.7,
           "min": 10,
           "max": 20,
-          "cv": 0.2,
+          "cv": 0.19,
           "behavior": "consistent"
         },
         "Start job": {
-          "mean": 24.8,
-          "std": 3.3,
+          "mean": 25,
+          "std": 3.1,
           "min": 20,
           "max": 30,
-          "cv": 0.13,
+          "cv": 0.12,
           "behavior": "consistent"
         },
         "Remove punch and die": {
-          "mean": 82.2,
-          "std": 18.9,
+          "mean": 85.8,
+          "std": 16,
           "min": 56,
-          "max": 123,
-          "cv": 0.23,
+          "max": 114,
+          "cv": 0.19,
           "behavior": "consistent"
         },
         "Bring in and install punch and die": {
-          "mean": 253.1,
-          "std": 149.9,
-          "min": 115,
-          "max": 820,
-          "cv": 0.59,
+          "mean": 210.4,
+          "std": 88,
+          "min": 113,
+          "max": 614,
+          "cv": 0.42,
           "behavior": "variable"
         },
         "Adjust light curtain": {
-          "mean": 25.2,
-          "std": 2.8,
+          "mean": 25.3,
+          "std": 2.9,
           "min": 20,
           "max": 30,
           "cv": 0.11,
           "behavior": "consistent"
         },
         "Adjust back gauge": {
-          "mean": 15.1,
+          "mean": 14.7,
           "std": 2.8,
           "min": 10,
           "max": 20,
-          "cv": 0.18,
+          "cv": 0.19,
           "behavior": "consistent"
         },
         "Make first part (read drawing, write/adjust program, trial bends)": {
-          "mean": 437.8,
-          "std": 141.3,
-          "min": 188,
-          "max": 818,
+          "mean": 484.9,
+          "std": 152.8,
+          "min": 226,
+          "max": 831,
           "cv": 0.32,
           "behavior": "variable"
         },
         "Inspect first part (operator)": {
-          "mean": 69.8,
-          "std": 59.9,
-          "min": 21,
-          "max": 240,
-          "cv": 0.86,
+          "mean": 54.4,
+          "std": 52.9,
+          "min": 20,
+          "max": 221,
+          "cv": 0.97,
           "behavior": "variable"
         },
         "First part inspection (QC)": {
-          "mean": 518.2,
-          "std": 53.8,
-          "min": 420,
-          "max": 627,
-          "cv": 0.1,
+          "mean": 512.5,
+          "std": 54.8,
+          "min": 421,
+          "max": 625,
+          "cv": 0.11,
           "behavior": "variable"
         }
       },
       "run": {
         "Get material": {
-          "mean": 3,
-          "std": 0.9,
+          "mean": 3.2,
+          "std": 0.8,
           "min": 2,
           "max": 5,
           "behavior": "consistent",
-          "cvAcrossJobs": 0.31,
+          "cvAcrossJobs": 0.26,
           "cvWithinJob": 0.12
         },
         "Align part (per bend)": {
-          "mean": 2.8,
-          "std": 1,
-          "min": 1,
+          "mean": 3.1,
+          "std": 0.8,
+          "min": 2,
           "max": 5,
           "behavior": "consistent",
-          "cvAcrossJobs": 0.36,
-          "cvWithinJob": 0.07
+          "cvAcrossJobs": 0.27,
+          "cvWithinJob": 0.09
         },
         "Run ram (per bend)": {
-          "mean": 4,
-          "std": 0.7,
+          "mean": 3.9,
+          "std": 0.6,
           "min": 3,
           "max": 7,
           "behavior": "consistent",
-          "cvAcrossJobs": 0.19,
+          "cvAcrossJobs": 0.16,
           "cvWithinJob": 0.06
         },
         "Inspect part": {
-          "mean": 21.6,
-          "std": 14.4,
-          "min": 10,
-          "max": 196,
+          "mean": 9.4,
+          "std": 12.3,
+          "min": 2,
+          "max": 168,
           "behavior": "variable",
-          "cvAcrossJobs": 0.66,
-          "cvWithinJob": 0.36
+          "cvAcrossJobs": 1.31,
+          "cvWithinJob": 0.85
         },
         "Place part in bin": {
-          "mean": 3.8,
-          "std": 1.1,
+          "mean": 4.1,
+          "std": 1,
           "min": 2,
           "max": 6,
           "behavior": "consistent",
-          "cvAcrossJobs": 0.29,
-          "cvWithinJob": 0.08
+          "cvAcrossJobs": 0.24,
+          "cvWithinJob": 0.07
         }
       },
       "cleanup": {
         "Sign off job": {
           "mean": 29.6,
-          "std": 5.7,
-          "min": 21,
+          "std": 5.8,
+          "min": 20,
           "max": 40,
           "cv": 0.19,
           "behavior": "consistent"
         },
         "Clean machine and work area": {
-          "mean": 89.4,
-          "std": 17.4,
+          "mean": 87.4,
+          "std": 17.9,
           "min": 60,
           "max": 119,
           "cv": 0.2,
@@ -303,35 +303,39 @@
     "stepStatsNote": "cv = standard deviation / mean. Setup and cleanup steps are compared across jobs: variable if cv > 0.3 or std > 30 s. Run steps are judged part-to-part inside a job (cvWithinJob > 0.2 = variable); cvAcrossJobs shows how much they change between jobs.",
     "correlations": {
       "setupSeconds": {
-        "bends": 0.58,
-        "thicknessIn": 0.28
+        "bends": 0.51,
+        "thicknessIn": 0.1
       },
-      "secondsPerGoodPart": {
-        "bends": 0.67,
-        "thicknessIn": 0.39
+      "secondsPerPart": {
+        "bends": 0.82,
+        "thicknessIn": 0.23
       }
     },
     "byMaterial": {
       "Aluminum": {
-        "studies": 35,
-        "avgSetupSeconds": 1391,
-        "avgSecondsPerGoodPart": 42,
-        "scrapRatePct": 3.7
+        "studies": 30,
+        "avgSetupSeconds": 1429.1,
+        "avgSecondsPerPart": 34.3,
+        "avgScrapPerJob": 0.4,
+        "pctJobsWithScrap": 33.3
       },
       "Copper": {
-        "studies": 24,
-        "avgSetupSeconds": 1636.7,
-        "avgSecondsPerGoodPart": 66.8,
-        "scrapRatePct": 4.8
+        "studies": 22,
+        "avgSetupSeconds": 1564.6,
+        "avgSecondsPerPart": 44,
+        "avgScrapPerJob": 0.64,
+        "pctJobsWithScrap": 45.5
       },
       "Steel": {
-        "studies": 21,
-        "avgSetupSeconds": 1299.8,
-        "avgSecondsPerGoodPart": 50.4,
-        "scrapRatePct": 2.9
+        "studies": 28,
+        "avgSetupSeconds": 1317.2,
+        "avgSecondsPerPart": 41.6,
+        "avgScrapPerJob": 0.11,
+        "pctJobsWithScrap": 10.7
       }
     },
     "hiddenFactors": "Part size and tight-tolerance jobs were not calculator inputs; they explain most of the remaining error.",
-    "meanTotalErrorPct": 6.8
+    "meanTotalErrorPct": 6.14,
+    "within10Pct": 80
   }
 }

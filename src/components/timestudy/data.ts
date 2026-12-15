@@ -23,17 +23,17 @@ export interface TimeStudy {
   material: Material;
   thicknessIn: number;
   bendsPerPart: number;
-  quantity: number; // good parts delivered; scrapped parts are run on top of this
-  partsScrapped: number;
+  quantity: number; // every run cycle is a good part
+  partsScrapped: number; // pieces scrapped while dialing in the first part (setup)
   setup: StepTime[];
-  run: { steps: string[]; cycles: number[][]; cycleScrapped: boolean[] };
+  run: { steps: string[]; cycles: number[][] };
   cleanup: StepTime[];
   delays: Delay[];
   observations: string[];
   totals: {
     setupSeconds: number;
     runSeconds: number;
-    secondsPerGoodPart: number;
+    secondsPerPart: number;
     cleanupSeconds: number;
     delaySeconds: number;
     standardSeconds: number;
@@ -99,10 +99,11 @@ export interface Dataset {
     correlations: Record<string, Record<string, number>>;
     byMaterial: Record<
       Material,
-      { studies: number; avgSetupSeconds: number; avgSecondsPerGoodPart: number; scrapRatePct: number }
+      { studies: number; avgSetupSeconds: number; avgSecondsPerPart: number; avgScrapPerJob: number; pctJobsWithScrap: number }
     >;
     hiddenFactors: string;
     meanTotalErrorPct: number;
+    within10Pct: number;
   };
 }
 
@@ -113,9 +114,9 @@ export const { meta, model, analysis } = data;
 // 0.09 -> "0.090"
 export const formatThickness = (inches: number) => inches.toFixed(3);
 
-// The study the viewer and calculator open on. PB-TS-001 had a long drawing delay,
-// so it makes a poor first impression of a typical job.
-export const DEFAULT_STUDY_ID = "PB-TS-037";
+// The study the viewer and calculator open on: a copper job with first-part scrap and one
+// over-bent and one under-bent part in the run, predicted within about 1%
+export const DEFAULT_STUDY_ID = "PB-TS-057";
 
 // 0.615 -> "0.62" (toFixed would give 0.61 from the float)
 export const twoPlaces = (v: number) => (Math.round(v * 100) / 100).toFixed(2);

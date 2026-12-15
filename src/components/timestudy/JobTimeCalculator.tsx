@@ -272,7 +272,7 @@ function Estimate({
         <div>
           <p className="text-sm text-ink/60">Time per part</p>
           <p className={`text-3xl text-ink ${num}`}>{formatMmSs(secondsPerPart)}</p>
-          <p className="mt-1 text-xs text-ink/55">per good part, m:ss</p>
+          <p className="mt-1 text-xs text-ink/55">m:ss</p>
         </div>
         <div>
           <p className="text-sm text-ink/60">Per part with setup</p>
@@ -316,9 +316,9 @@ function Estimate({
         <p className={`mt-3 flex items-start gap-2 rounded-sm bg-cream px-3 py-2 text-sm text-ink/75 ${num.replace("font-mono ", "")}`}>
           <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#a3221a]" aria-hidden />
           <span>
-            Expected scrap for {material.toLowerCase()}: {scrap.scrapRatePct}% of parts run, across{" "}
-            {scrap.studies} studies. It&apos;s already built into the time per part, which was measured per good
-            part, so don&apos;t add it again.
+            {material}: pieces scrapped while dialing in the first part on {Math.round(scrap.pctJobsWithScrap)}% of
+            jobs, {scrap.avgScrapPerJob.toFixed(2)} per job on average. That time is already in setup; what it adds
+            is the material cost of those pieces.
           </span>
         </p>
       </div>

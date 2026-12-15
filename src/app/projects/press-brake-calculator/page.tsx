@@ -54,7 +54,7 @@ export default function PressBrakeCalculatorPage() {
           <p className="mt-4 max-w-[70ch] text-lg md:text-xl text-ink/80 leading-relaxed">
             During my production engineering internship I time-studied press brake jobs, then turned that data into a
             calculator that predicts how long a job will take from its material, thickness, number of bends and
-            quantity. You can try the calculator and browse every study below.
+            quantity. The company uses it for routing and for quoting customers.
           </p>
           <p className="mt-3 max-w-[70ch] border-l-4 border-laser/70 pl-3 text-sm italic text-ink/65">
             The data on this page is a synthetic copy of my real studies. It uses the same steps, time ranges and trends
@@ -95,9 +95,6 @@ export default function PressBrakeCalculatorPage() {
           </div>
 
           <div className="mt-6 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-            <p className="max-w-[60ch] text-ink/75">
-              Planners at the company now use it to estimate press brake time when routing jobs and building quotes.
-            </p>
             <div className="grid grid-cols-2 gap-3 md:flex md:shrink-0">
               <a href="#calculator" className={primary}>
                 Try the calculator

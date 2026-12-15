@@ -6,7 +6,7 @@ import { formatThickness, meta, type StepTime, type TimeStudy } from "./data";
 import WithinJobChart from "./WithinJobChart";
 
 // A press brake time study laid out like the sheet on the clipboard: header block,
-// setup, one column per part run (scrap included), cleanup, and the delays kept off the standard.
+// setup, one column per part run, cleanup, and the delays kept off the standard.
 
 const num = "font-mono tabular-nums";
 const figures = "tabular-nums";
@@ -59,8 +59,8 @@ export default function TimeStudySheet({
     ["Material", study.material],
     ["Thickness", `${formatThickness(study.thicknessIn)} in`],
     ["Bends per part", String(study.bendsPerPart)],
-    ["Quantity (good parts)", String(study.quantity)],
-    ["Parts scrapped", String(study.partsScrapped)],
+    ["Quantity", String(study.quantity)],
+    ["Scrapped during first part", plural(study.partsScrapped, "piece")],
   ];
 
   const delayedSetupSteps = new Set(study.delays.map((d) => d.step));
@@ -120,14 +120,14 @@ export default function TimeStudySheet({
             rows={study.setup}
             total={study.totals.setupSeconds}
             flagged={delayedSetupSteps}
+            tags={study.partsScrapped > 0 ? { [FIRST_PART_STEP]: `${plural(study.partsScrapped, "piece")} scrapped` } : undefined}
           />
 
           {/* Run grid: one column per part, scrolls sideways on long runs */}
           <div>
             <h4 className="font-display text-lg text-ink">Run</h4>
             <p className="text-sm text-ink/60">
-              Seconds per step for every part run, scrapped parts included. Each bend&apos;s align and
-              ram stroke are grouped.
+              Seconds per step for every part. Each bend&apos;s align and ram stroke are grouped.
             </p>
             <RunGrid study={study} delayedParts={delayedParts} />
             {delayedParts.size > 0 && (
@@ -159,11 +159,13 @@ function StepTable({
   rows,
   total,
   flagged,
+  tags,
 }: {
   title: string;
   rows: StepTime[];
   total: number;
   flagged?: Set<string>;
+  tags?: Record<string, string>;
 }) {
   return (
     <div>
@@ -184,6 +186,11 @@ function StepTable({
                 <td className={`${td} text-ink`}>
                   {row.step}
                   {flagged?.has(row.step) && <DelayFlag />}
+                  {tags?.[row.step] && (
+                    <span className="ml-2 inline-block rounded-sm bg-ink/10 px-1.5 py-0.5 text-[11px] font-semibold text-ink/75 align-middle">
+                      {tags[row.step]}
+                    </span>
+                  )}
                 </td>
                 <td className={`${td} ${num} text-right text-ink`}>{formatMmSs(row.seconds)}</td>
               </tr>
@@ -202,6 +209,9 @@ function StepTable({
   );
 }
 
+// The setup step where the operator dials in the program; the only place scrap happened
+const FIRST_PART_STEP = meta.setupSteps.find((s) => s.startsWith("Make first part")) ?? "";
+
 function DelayFlag() {
   return (
     <span className="ml-2 inline-block rounded-sm bg-laser/15 px-1.5 py-0.5 text-[11px] font-semibold text-[#b0480c] align-middle">
@@ -211,7 +221,7 @@ function DelayFlag() {
 }
 
 function RunGrid({ study, delayedParts }: { study: TimeStudy; delayedParts: Set<number> }) {
-  const { steps, cycles, cycleScrapped } = study.run;
+  const { steps, cycles } = study.run;
   const inspectRow = steps.indexOf("Inspect part");
   const inspections = inspectRow >= 0 ? cycles.map((c) => c[inspectRow]) : [];
   const averages = stepAverages(cycles);
@@ -230,12 +240,11 @@ function RunGrid({ study, delayedParts }: { study: TimeStudy; delayedParts: Set<
             {cycles.map((_, i) => (
               <th
                 key={i}
-                className={`${th} text-right ${num} ${cycleScrapped[i] ? "min-w-28 !bg-[#fbe4e1] !text-[#a3221a]" : "min-w-16"} ${
+                className={`${th} text-right ${num} min-w-16 ${
                   delayedParts.has(i + 1) ? "border-r-2 border-r-laser" : ""
                 }`}
               >
                 Part {i + 1}
-                {cycleScrapped[i] && " – scrap"}
               </th>
             ))}
             <th className={`${th} ${avgCell} text-right min-w-20 text-ink`}>Avg</th>
@@ -271,13 +280,9 @@ function RunGrid({ study, delayedParts }: { study: TimeStudy; delayedParts: Set<
                       <td
                         key={i}
                         className={`${td} ${num} text-right ${
-                          long
-                            ? "bg-[#fde68a] font-semibold text-ink"
-                            : cycleScrapped[i]
-                              ? "bg-[#a3221a]/[0.06] text-ink/60"
-                              : "text-ink/85"
+                          long ? "bg-[#fde68a] font-semibold text-ink" : "text-ink/85"
                         } ${delayedParts.has(i + 1) ? "border-r-2 border-r-laser" : ""}`}
-                        title={long ? "Over twice this study's median inspection time" : undefined}
+                        title={long ? "Angle fixed at inspection" : undefined}
                       >
                         {cycle[row.index]}
                       </td>
@@ -347,8 +352,8 @@ function Totals({ study }: { study: TimeStudy }) {
   const cells: { label: string; value: string; detail?: string }[] = [
     { label: "Setup", value: formatMmSs(t.setupSeconds) },
     { label: "Run", value: formatMmSs(t.runSeconds), detail: `${plural(study.run.cycles.length, "part")} run` },
-    { label: "Per good part", value: formatMmSs(t.secondsPerGoodPart), detail: `run ÷ ${study.quantity} good` },
-    { label: "Parts scrapped", value: String(study.partsScrapped) },
+    { label: "Per part", value: formatMmSs(t.secondsPerPart), detail: `run ÷ ${study.quantity}` },
+    { label: "Pieces scrapped", value: String(study.partsScrapped), detail: "during setup" },
     { label: "Cleanup", value: formatMmSs(t.cleanupSeconds) },
     { label: "Delays (excluded)", value: t.delaySeconds ? formatMmSs(t.delaySeconds) : "None" },
   ];
@@ -370,12 +375,12 @@ function Totals({ study }: { study: TimeStudy }) {
           <dd className="text-xs text-white/75">{formatHMm(t.standardSeconds)} h:mm</dd>
         </div>
       </dl>
-      <p className="mt-2 text-xs text-ink/55">Times in minutes:seconds. Standard time is setup + run + cleanup; scrapped parts stay in the run time.</p>
+      <p className="mt-2 text-xs text-ink/55">Times in minutes:seconds. Standard time is setup + run + cleanup. Scrap happened while dialing in the first part, so its time is in setup.</p>
     </div>
   );
 }
 
-// Explains the scrap columns and the highlighted inspections, when the study has them
+// Explains the per part figure and the highlighted inspections, when the study has them
 function RunKey({ study }: { study: TimeStudy }) {
   const { steps, cycles } = study.run;
   const inspectRow = steps.indexOf("Inspect part");
@@ -385,19 +390,13 @@ function RunKey({ study }: { study: TimeStudy }) {
   return (
     <div className="mt-2 flex flex-wrap gap-x-6 gap-y-1 text-xs text-ink/65">
       <span className={figures}>
-        {plural(cycles.length, "part")} run, {plural(study.partsScrapped, "part")} scrapped, {study.quantity} good. Per good part = run
-        time ÷ {study.quantity} = {formatMmSs(study.totals.secondsPerGoodPart)}.
+        {plural(cycles.length, "part")} run. Per part = run time ÷ {cycles.length} = {formatMmSs(study.totals.secondsPerPart)}.
       </span>
-      {study.partsScrapped > 0 && (
-        <span className="flex items-center gap-1.5">
-          <span className="inline-block h-3 w-3 rounded-[2px] bg-[#fbe4e1] border border-[#a3221a]/40" aria-hidden />
-          Scrapped part
-        </span>
-      )}
       {longCount > 0 && (
         <span className="flex items-center gap-1.5">
           <span className="inline-block h-3 w-3 rounded-[2px] bg-[#fde68a]" aria-hidden />
-          Inspection over 2× this study&apos;s median, usually a bend being hammered back into tolerance
+          Inspection over 2× this study&apos;s median: an angle fixed at inspection, either an over-bent part hammered out
+          or an under-bent part re-hit in the press
         </span>
       )}
     </div>

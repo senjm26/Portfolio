@@ -30,8 +30,8 @@ export function HowIRan() {
             get comfortable with each other, which mattered, because nobody likes being watched while they work.
           </p>
           <p>
-            While timing, I asked questions and wrote down anything unusual: hunting for tooling, hammering out an
-            under-bent angle, scrapped parts, waiting on QC. Real delays like meetings or a wrong drawing went in a
+            While timing, I asked questions and wrote down anything unusual: hunting for tooling, parts that came off
+            the brake at the wrong angle, scrap, waiting on QC. Real delays like meetings or a wrong drawing went in a
             separate log and stayed out of the standard time. That way the floor team could see where time was going
             without those delays skewing the numbers.
           </p>
@@ -215,11 +215,13 @@ export function MaterialBody() {
         </p>
         <p>
           <strong className="text-ink">Aluminum</strong> springs back the most for its stiffness. That meant more trial
-          bends on the first part and more angles to hammer out, so its setup ran longer than steel&apos;s.
+          bends to dial in the first part and more parts coming off at the wrong angle, so its setup ran longer than
+          steel&apos;s.
         </p>
         <p>
           <strong className="text-ink">Steel</strong> needs the most bending force, so it ends up on the bigger
-          machines. It springs back the least, though, which makes setup quicker.
+          machines. It springs back the least, though, which makes setup quicker and
+          scrap rare.
         </p>
         <p className="text-sm italic text-ink/60">
           I don&apos;t know the exact grades the shop used. These are common grades for each material.
