@@ -9,8 +9,9 @@
     "lint": "eslint",
     "test": "node --test --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/lib/*.test.ts",
     "gen:name": "node scripts/generate-name-glyphs.mjs",
-    "predev": "npm run gen:name",
-    "prebuild": "npm run gen:name"
+    "predev": "npm run gen:name && npm run gen:model",
+    "prebuild": "npm run gen:name && npm run gen:model",
+    "gen:model": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/build-press-brake-model.mjs"
   },
   "dependencies": {
     "@formspree/react": "^3.0.0",

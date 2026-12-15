@@ -1,7 +1,9 @@
-import raw from "@/data/press-brake-time-studies.json";
-import { percentDifference, predictJobTime, type LinearModel, type Material } from "@/lib/jobTime";
+import raw from "@/data/press-brake-model.json";
+import type { LinearModel, Material } from "@/lib/jobTime";
 
-// Typed view of the synthetic press brake dataset
+// Typed view of the synthetic press brake dataset. This module carries only meta, model
+// and analysis (press-brake-model.json, built by scripts/build-press-brake-model.mjs);
+// the studies load lazily through studies.ts.
 export interface StepTime {
   step: string;
   seconds: number;
@@ -100,28 +102,20 @@ export interface Dataset {
       { studies: number; avgSetupSeconds: number; avgSecondsPerGoodPart: number; scrapRatePct: number }
     >;
     hiddenFactors: string;
+    meanTotalErrorPct: number;
   };
-  studies: TimeStudy[];
 }
 
 const data = raw as unknown as Dataset;
 
-export const { meta, model, analysis, studies } = data;
+export const { meta, model, analysis } = data;
 
 // 0.09 -> "0.090"
 export const formatThickness = (inches: number) => inches.toFixed(3);
 
-// Prediction error on total job time for every study, behind the stat strip's average
-export const totalErrorsPct = studies.map((s) =>
-  Math.abs(
-    percentDifference(
-      predictJobTime(model, { material: s.material, thicknessIn: s.thicknessIn, bends: s.bendsPerPart, quantity: s.quantity })
-        .totalSeconds,
-      s.totals.standardSeconds
-    )
-  )
-);
-export const meanTotalErrorPct = totalErrorsPct.reduce((a, b) => a + b, 0) / totalErrorsPct.length;
+// The study the viewer and calculator open on. PB-TS-001 had a long drawing delay,
+// so it makes a poor first impression of a typical job.
+export const DEFAULT_STUDY_ID = "PB-TS-037";
 
 // 0.615 -> "0.62" (toFixed would give 0.61 from the float)
 export const twoPlaces = (v: number) => (Math.round(v * 100) / 100).toFixed(2);

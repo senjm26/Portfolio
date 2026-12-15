@@ -1,0 +1,337 @@
+{
+  "meta": {
+    "title": "Press Brake Time Studies (illustrative demo data)",
+    "disclaimer": "Synthetic data generated for a portfolio demo. Step times follow the ranges observed on real press brake jobs, but no real company data is included.",
+    "units": "seconds",
+    "studyCount": 80,
+    "machines": [
+      "Press Brake 1 (60-ton)",
+      "Press Brake 2 (100-ton)",
+      "Press Brake 3 (175-ton)",
+      "Press Brake 4 (250-ton)"
+    ],
+    "materials": [
+      "Aluminum",
+      "Copper",
+      "Steel"
+    ],
+    "materialProperties": {
+      "Aluminum": {
+        "grade": "5052-H32",
+        "density_g_cc": 2.68,
+        "yield_ksi": 28,
+        "uts_ksi": 33,
+        "modulus_msi": 10.2,
+        "weight_vs_steel": 0.34,
+        "springback_index": 2.75,
+        "tonnage_factor": 0.55
+      },
+      "Copper": {
+        "grade": "C11000 (ETP), H02 half hard",
+        "density_g_cc": 8.89,
+        "yield_ksi": 38,
+        "uts_ksi": 41,
+        "modulus_msi": 17,
+        "weight_vs_steel": 1.13,
+        "springback_index": 2.24,
+        "tonnage_factor": 0.68
+      },
+      "Steel": {
+        "grade": "ASTM A36 mild steel",
+        "density_g_cc": 7.85,
+        "yield_ksi": 36,
+        "uts_ksi": 60,
+        "modulus_msi": 29,
+        "weight_vs_steel": 1,
+        "springback_index": 1.24,
+        "tonnage_factor": 1
+      }
+    },
+    "materialPropertyNotes": {
+      "springback_index": "yield strength / modulus of elasticity x 1000. Higher = more springback.",
+      "tonnage_factor": "tensile strength / 60 ksi (mild steel baseline used in press brake tonnage formulas)",
+      "weight_vs_steel": "density / 7.85 g/cc",
+      "tonnagePerFootFormula": "tons per foot = 575 x t^2 / V x tonnage_factor, with V-die opening V = 8t",
+      "sources": [
+        "Aluminum 5052-H32: Aluminum Association typical values via Protolabs / Gabrian datasheets",
+        "Copper C11000 H02: MakeItFrom.com (copper.org / ASM data)",
+        "ASTM A36: AZoM / Metal Supermarkets; tonnage formula and material factor: The Fabricator"
+      ]
+    },
+    "thicknessesIn": [
+      0.04,
+      0.063,
+      0.09,
+      0.125,
+      0.188,
+      0.25,
+      0.375,
+      0.5
+    ],
+    "setupSteps": [
+      "Get work order",
+      "Start job",
+      "Remove punch and die",
+      "Bring in and install punch and die",
+      "Adjust light curtain",
+      "Adjust back gauge",
+      "Make first part (read drawing, write/adjust program, trial bends)",
+      "Inspect first part (operator)",
+      "First part inspection (QC)"
+    ],
+    "runStepPattern": [
+      "Get material",
+      "Align part (per bend)",
+      "Run ram (per bend)",
+      "Inspect part",
+      "Place part in bin"
+    ],
+    "cleanupSteps": [
+      "Sign off job",
+      "Clean machine and work area"
+    ]
+  },
+  "model": {
+    "method": "Ordinary least squares regression, fitted separately for setup time (seconds per job) and run time per good part (run seconds / good quantity, so scrap is built in). Delays are excluded.",
+    "features": {
+      "intercept": "Fixed time every job has regardless of the part",
+      "bends": "Bends per part",
+      "thicknessIn": "Material thickness in inches",
+      "material:Copper": "1 if copper, else 0 (offset vs aluminum)",
+      "material:Steel": "1 if steel, else 0 (offset vs aluminum)"
+    },
+    "baselineMaterial": "Aluminum",
+    "setupSeconds": {
+      "coefficients": {
+        "intercept": 1000.848,
+        "bends": 115.028,
+        "thicknessIn": 549.213,
+        "material:Copper": 191.409,
+        "material:Steel": -118.001
+      },
+      "standardErrors": {
+        "intercept": 55.22,
+        "bends": 14.667,
+        "thicknessIn": 180.53,
+        "material:Copper": 45.555,
+        "material:Steel": 46.564
+      },
+      "r2": 0.615,
+      "meanAbsPctError": 7.7,
+      "residualStdSeconds": 168.1
+    },
+    "secondsPerPart": {
+      "coefficients": {
+        "intercept": 11.764,
+        "bends": 8.601,
+        "thicknessIn": 49.286,
+        "material:Copper": 20.418,
+        "material:Steel": 6.259
+      },
+      "standardErrors": {
+        "intercept": 2.28,
+        "bends": 0.606,
+        "thicknessIn": 7.454,
+        "material:Copper": 1.881,
+        "material:Steel": 1.923
+      },
+      "r2": 0.85,
+      "meanAbsPctError": 10.9,
+      "residualStdSeconds": 6.9
+    },
+    "cleanupSeconds": {
+      "coefficients": {
+        "intercept": 119
+      },
+      "note": "Cleanup was consistent and did not depend on the inputs, so it uses the average."
+    },
+    "testedAndDropped": "A bends x thickness interaction term was tested. Its weight was smaller than its standard error for both setup and per-part time, so it was removed.",
+    "totalFormula": "total = setupSeconds + quantity * secondsPerPart + cleanupSeconds",
+    "workedExample": {
+      "material": "Copper",
+      "thicknessIn": 0.25,
+      "bends": 3,
+      "quantity": 20,
+      "setupSeconds": 1675,
+      "secondsPerPart": 70.3,
+      "cleanupSeconds": 119,
+      "totalSeconds": 3200
+    }
+  },
+  "analysis": {
+    "stepStats": {
+      "setup": {
+        "Get work order": {
+          "mean": 14.7,
+          "std": 3,
+          "min": 10,
+          "max": 20,
+          "cv": 0.2,
+          "behavior": "consistent"
+        },
+        "Start job": {
+          "mean": 24.8,
+          "std": 3.3,
+          "min": 20,
+          "max": 30,
+          "cv": 0.13,
+          "behavior": "consistent"
+        },
+        "Remove punch and die": {
+          "mean": 82.2,
+          "std": 18.9,
+          "min": 56,
+          "max": 123,
+          "cv": 0.23,
+          "behavior": "consistent"
+        },
+        "Bring in and install punch and die": {
+          "mean": 253.1,
+          "std": 149.9,
+          "min": 115,
+          "max": 820,
+          "cv": 0.59,
+          "behavior": "variable"
+        },
+        "Adjust light curtain": {
+          "mean": 25.2,
+          "std": 2.8,
+          "min": 20,
+          "max": 30,
+          "cv": 0.11,
+          "behavior": "consistent"
+        },
+        "Adjust back gauge": {
+          "mean": 15.1,
+          "std": 2.8,
+          "min": 10,
+          "max": 20,
+          "cv": 0.18,
+          "behavior": "consistent"
+        },
+        "Make first part (read drawing, write/adjust program, trial bends)": {
+          "mean": 437.8,
+          "std": 141.3,
+          "min": 188,
+          "max": 818,
+          "cv": 0.32,
+          "behavior": "variable"
+        },
+        "Inspect first part (operator)": {
+          "mean": 69.8,
+          "std": 59.9,
+          "min": 21,
+          "max": 240,
+          "cv": 0.86,
+          "behavior": "variable"
+        },
+        "First part inspection (QC)": {
+          "mean": 518.2,
+          "std": 53.8,
+          "min": 420,
+          "max": 627,
+          "cv": 0.1,
+          "behavior": "variable"
+        }
+      },
+      "run": {
+        "Get material": {
+          "mean": 3,
+          "std": 0.9,
+          "min": 2,
+          "max": 5,
+          "behavior": "consistent",
+          "cvAcrossJobs": 0.31,
+          "cvWithinJob": 0.12
+        },
+        "Align part (per bend)": {
+          "mean": 2.8,
+          "std": 1,
+          "min": 1,
+          "max": 5,
+          "behavior": "consistent",
+          "cvAcrossJobs": 0.36,
+          "cvWithinJob": 0.07
+        },
+        "Run ram (per bend)": {
+          "mean": 4,
+          "std": 0.7,
+          "min": 3,
+          "max": 7,
+          "behavior": "consistent",
+          "cvAcrossJobs": 0.19,
+          "cvWithinJob": 0.06
+        },
+        "Inspect part": {
+          "mean": 21.6,
+          "std": 14.4,
+          "min": 10,
+          "max": 196,
+          "behavior": "variable",
+          "cvAcrossJobs": 0.66,
+          "cvWithinJob": 0.36
+        },
+        "Place part in bin": {
+          "mean": 3.8,
+          "std": 1.1,
+          "min": 2,
+          "max": 6,
+          "behavior": "consistent",
+          "cvAcrossJobs": 0.29,
+          "cvWithinJob": 0.08
+        }
+      },
+      "cleanup": {
+        "Sign off job": {
+          "mean": 29.6,
+          "std": 5.7,
+          "min": 21,
+          "max": 40,
+          "cv": 0.19,
+          "behavior": "consistent"
+        },
+        "Clean machine and work area": {
+          "mean": 89.4,
+          "std": 17.4,
+          "min": 60,
+          "max": 119,
+          "cv": 0.2,
+          "behavior": "consistent"
+        }
+      }
+    },
+    "stepStatsNote": "cv = standard deviation / mean. Setup and cleanup steps are compared across jobs: variable if cv > 0.3 or std > 30 s. Run steps are judged part-to-part inside a job (cvWithinJob > 0.2 = variable); cvAcrossJobs shows how much they change between jobs.",
+    "correlations": {
+      "setupSeconds": {
+        "bends": 0.58,
+        "thicknessIn": 0.28
+      },
+      "secondsPerGoodPart": {
+        "bends": 0.67,
+        "thicknessIn": 0.39
+      }
+    },
+    "byMaterial": {
+      "Aluminum": {
+        "studies": 35,
+        "avgSetupSeconds": 1391,
+        "avgSecondsPerGoodPart": 42,
+        "scrapRatePct": 3.7
+      },
+      "Copper": {
+        "studies": 24,
+        "avgSetupSeconds": 1636.7,
+        "avgSecondsPerGoodPart": 66.8,
+        "scrapRatePct": 4.8
+      },
+      "Steel": {
+        "studies": 21,
+        "avgSetupSeconds": 1299.8,
+        "avgSecondsPerGoodPart": 50.4,
+        "scrapRatePct": 2.9
+      }
+    },
+    "hiddenFactors": "Part size and tight-tolerance jobs were not calculator inputs; they explain most of the remaining error.",
+    "meanTotalErrorPct": 6.8
+  }
+}

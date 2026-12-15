@@ -1,7 +1,7 @@
-import Section, { Prose, Split } from "./Section";
+import Section, { Details, Prose, Split } from "./Section";
 import { AgentsBody, MaterialBody } from "./StorySections";
 import { modelTerms, predictJobTime, type JobInputs, type Material } from "@/lib/jobTime";
-import { analysis, meta, model, type StepStat } from "./data";
+import { analysis, meta, model, twoPlaces, type StepStat } from "./data";
 
 // "How the calculator works", including the two AI agents and why material matters.
 // Page copy throughout, with every number read from the JSON.
@@ -29,9 +29,10 @@ function Sub({ title, children }: { title: string; children: React.ReactNode }) 
 export default function HowItWorks() {
   const firstPart = analysis.stepStats.setup["Make first part (read drawing, write/adjust program, trial bends)"];
   const scrap = Object.values(analysis.byMaterial).map((m) => m.scrapRatePct);
+  const ex = model.workedExample;
 
   return (
-    <Section id="how-it-works" title="How the calculator works" collapsible>
+    <Section id="how-it-works" title="How the calculator works">
       <Split>
         <Prose>
           <p>
@@ -46,33 +47,6 @@ export default function HowItWorks() {
 
       <Sub title="The two AI agents">
         <AgentsBody />
-      </Sub>
-
-      <Sub title="Which steps actually change">
-        <Split>
-          <Prose>
-            <p>
-              Most steps take about the same time on every job. Get work order, start job, adjust light curtain, adjust
-              back gauge and cleanup barely move, so they go into the formula as a fixed amount.
-            </p>
-          </Prose>
-          <Prose>
-            <p>These are the steps that change:</p>
-            <ul className="list-disc pl-5 space-y-2">
-              <li>Installing the punch and die, mostly when the right tooling wasn&apos;t at the rack</li>
-              <li>
-                Making the first part, from {Math.floor(firstPart.min / 60)} to {Math.ceil(firstPart.max / 60)} minutes
-                depending on bends, material and how much trial and error it took
-              </li>
-              <li>Both first-part inspections, especially on tight-tolerance parts that needed a height gauge</li>
-              <li>
-                Inspecting each part during the run. Run steps stay steady from part to part within a job, except
-                inspection, which jumps whenever an angle needs hammering. Hammering ½&Prime; material takes a while.
-              </li>
-            </ul>
-          </Prose>
-        </Split>
-        <VariabilityChart />
       </Sub>
 
       <Sub title="The inputs">
@@ -100,28 +74,90 @@ export default function HowItWorks() {
         </Split>
       </Sub>
 
-      <Sub title="Why material matters">
-        <MaterialBody />
+      <Sub
+        title={`Example: ${ex.material.toLowerCase()}, ${+ex.thicknessIn.toFixed(3)}″ thick, ${ex.bends} bends, ${ex.quantity} parts`}
+      >
+        <WorkedExample />
       </Sub>
 
-      <Sub title="Fitting the weights">
+      <Sub title="How accurate it is">
+        <Prose>
+          <p>
+            Across the {meta.studyCount} demo studies, the predicted total job time is off by about{" "}
+            {Math.round(analysis.meanTotalErrorPct)}% on average from the measured standard time. The setup model
+            explains {Math.round(model.setupSeconds.r2 * 100)}% of the variation in setup time (R²{" "}
+            {twoPlaces(model.setupSeconds.r2)}) and the per-part model {Math.round(model.secondsPerPart.r2 * 100)}% (R²{" "}
+            {twoPlaces(model.secondsPerPart.r2)}). {analysis.hiddenFactors}
+          </p>
+        </Prose>
+      </Sub>
+
+      <Details
+        title="Which steps actually change"
+        summary="Most steps take about the same time on every job. A few, like installing tooling and making the first part, drive the differences."
+      >
         <Split>
           <Prose>
             <p>
-              I used least squares regression on all {meta.studyCount} studies. It picks the weights that make predicted
-              times as close as possible to the measured ones by keeping the sum of (actual − predicted)² as small as
-              possible. Setup and time per part are each fitted on their own. Time per part uses good parts only, so
-              scrap (about {Math.round(Math.min(...scrap))} to {Math.round(Math.max(...scrap))}%) is already built in.
+              Get work order, start job, adjust light curtain, adjust back gauge and cleanup barely move, so they go
+              into the formula as a fixed amount.
+            </p>
+          </Prose>
+          <Prose>
+            <p>These are the steps that change:</p>
+            <ul className="list-disc pl-5 space-y-2">
+              <li>Installing the punch and die, mostly when the right tooling wasn&apos;t at the rack</li>
+              <li>
+                Making the first part, from {Math.floor(firstPart.min / 60)} to {Math.ceil(firstPart.max / 60)} minutes
+                depending on bends, material and how much trial and error it took
+              </li>
+              <li>Both first-part inspections, especially on tight-tolerance parts that needed a height gauge</li>
+              <li>
+                Inspecting each part during the run. Run steps stay steady from part to part within a job, except
+                inspection, which jumps whenever an angle needs hammering. Hammering ½&Prime; material takes a while.
+              </li>
+            </ul>
+          </Prose>
+        </Split>
+        <VariabilityChart />
+      </Details>
+
+      <Details
+        title="Why material matters"
+        summary="Copper took the longest, aluminum springs back the most, and steel needs the most bending force."
+      >
+        <MaterialBody />
+      </Details>
+
+      <Details
+        title="Fitting the weights"
+        summary={`I used least squares regression on all ${meta.studyCount} studies to find how much each input adds.`}
+      >
+        <Split>
+          <Prose>
+            <p>
+              Least squares picks the weights that make predicted times as close as possible to the measured ones by
+              keeping the sum of (actual − predicted)² as small as possible. Setup and time per part are each fitted on
+              their own. Time per part uses good parts only, so scrap (about {Math.round(Math.min(...scrap))} to{" "}
+              {Math.round(Math.max(...scrap))}%) is already built in.
             </p>
           </Prose>
           <WeightsTable />
         </Split>
-      </Sub>
+      </Details>
 
-      <Sub
-        title={`Example: ${model.workedExample.material.toLowerCase()}, ${+model.workedExample.thicknessIn.toFixed(3)}″ thick, ${model.workedExample.bends} bends, ${model.workedExample.quantity} parts`}
-      >
-        <WorkedExample />
+      <Sub title="How the company uses it">
+        <Prose>
+          <p>
+            Planners use it to estimate time when routing jobs and assigning them to machines, and to build cost
+            estimates for quotes. The estimates are more accurate than the old ones, so the company is less likely to
+            lose money on a job or overcharge a customer.
+          </p>
+          <p>
+            It also gives a baseline for what should be happening on the floor. If a job comes back much slower than
+            predicted, something else is causing the delay, and that&apos;s worth going out to look at.
+          </p>
+        </Prose>
       </Sub>
     </Section>
   );
@@ -150,6 +186,9 @@ function VariabilityChart() {
         <LegendSwatch color={VARIABLE} label="Variable" />
       </div>
       <p className="mt-2 max-w-[70ch] text-xs text-ink/55">{analysis.stepStatsNote}</p>
+      <p className="mt-1 max-w-[70ch] text-xs text-ink/55">
+        A ± label marks a step that counts as variable for its spread in seconds, even though its cv is low.
+      </p>
 
       <div className="mt-6 space-y-6">
         {chartPhases.map((phase) => (
@@ -179,11 +218,24 @@ function VariabilityChart() {
   );
 }
 
+// Setup and cleanup steps count as variable on cv or on a large spread in seconds. The
+// thresholds are read from the dataset's own note ("variable if cv > 0.3 or std > 30 s").
+const [CV_LIMIT, STD_LIMIT] = (() => {
+  const m = analysis.stepStatsNote.match(/cv > ([d.]+) or std > ([d.]+) s/);
+  return m ? [Number(m[1]), Number(m[2])] : [Infinity, Infinity];
+})();
+
+// A step labeled variable for its spread, not its cv (QC inspection: cv 0.10 but ±54 s)
+const variableBySpread = (stat: StepStat) =>
+  stat.behavior === "variable" && stat.cv !== undefined && stat.cv <= CV_LIMIT && stat.std > STD_LIMIT;
+
 function CvBar({ step, stat, max }: { step: string; stat: StepStat; max: number }) {
   const cv = plottedCv(stat);
   const color = stat.behavior === "variable" ? VARIABLE : CONSISTENT;
+  const bySpread = variableBySpread(stat);
   const across = stat.cvAcrossJobs !== undefined ? `, cv across jobs ${stat.cvAcrossJobs.toFixed(2)}` : "";
-  const summary = `${step}: cv ${cv.toFixed(2)}${across}, mean ${stat.mean} s, standard deviation ${stat.std} s, range ${stat.min} to ${stat.max} s, ${stat.behavior}`;
+  const why = bySpread ? ` because it varies by about ±${Math.round(stat.std)} s, over ${STD_LIMIT} s` : "";
+  const summary = `${step}: cv ${cv.toFixed(2)}${across}, mean ${stat.mean} s, standard deviation ${stat.std} s, range ${stat.min} to ${stat.max} s, ${stat.behavior}${why}`;
   return (
     <li className="grid md:grid-cols-[minmax(0,18rem)_1fr] gap-x-4 gap-y-1 items-center" title={summary}>
       <span className="text-sm text-ink leading-tight">
@@ -200,11 +252,12 @@ function CvBar({ step, stat, max }: { step: string; stat: StepStat; max: number 
           aria-hidden
         />
         <span
-          className={`absolute top-1/2 -translate-y-1/2 pl-2 text-xs text-ink/70 ${num}`}
+          className={`absolute top-1/2 -translate-y-1/2 whitespace-nowrap pl-2 text-xs text-ink/70 ${num}`}
           style={{ left: `${(cv / max) * 100}%` }}
           aria-hidden
         >
           {cv.toFixed(2)}
+          {bySpread && <span className="ml-1.5 whitespace-nowrap font-semibold text-[#b0480c]">±{Math.round(stat.std)} s</span>}
         </span>
         <span className="sr-only">{summary}</span>
       </span>
@@ -263,7 +316,6 @@ function WeightsTable() {
         </table>
       </div>
       <p className="mt-2 text-sm text-ink/70">The ± numbers are standard errors.</p>
-      <p className="mt-1 text-xs text-ink/55">Tested and dropped: {model.testedAndDropped}</p>
     </div>
   );
 }

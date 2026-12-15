@@ -51,9 +51,68 @@ export function HowIRan() {
               </li>
             ))}
           </ol>
+          <PressBrakeDiagram />
         </div>
       </Split>
     </Section>
+  );
+}
+
+// Side view of a press brake, numbered where the timed steps happen. Labels sit in a
+// list beside the drawing so they stay readable at phone width.
+function PressBrakeDiagram() {
+  const parts = [
+    { name: "Ram", steps: "Run ram, once per bend" },
+    { name: "Punch and die", steps: "Remove punch and die, bring in and install punch and die" },
+    { name: "Back gauge", steps: "Adjust back gauge; the part is aligned against it for every bend" },
+    { name: "Light curtain", steps: "Adjust light curtain; it stops the ram if a hand crosses it" },
+  ];
+  const marker = (n: number, x: number, y: number) => (
+    <g key={n}>
+      <circle cx={x} cy={y} r={11} fill="#15171a" />
+      <text x={x} y={y} dy="0.35em" textAnchor="middle" fontSize={13} fontWeight={700} fill="#fafbfc">
+        {n}
+      </text>
+    </g>
+  );
+
+  return (
+    <figure className="mt-6 grid gap-4 rounded-md border border-ink/15 bg-cream-raised p-4 sm:grid-cols-[minmax(0,15rem)_1fr] sm:items-center">
+      <svg viewBox="0 0 320 250" className="w-full max-w-60 mx-auto" role="img" aria-labelledby="press-brake-title">
+        <title id="press-brake-title">Side view of a press brake: ram and punch above, die on the bed, back gauge behind, light curtain in front</title>
+        {/* Frame */}
+        <rect x="60" y="20" width="200" height="16" rx="3" fill="#15171a" fillOpacity="0.2" />
+        <rect x="60" y="200" width="200" height="34" rx="3" fill="#15171a" fillOpacity="0.2" />
+        {/* Ram and punch */}
+        <rect x="100" y="40" width="120" height="50" rx="3" fill="#15171a" fillOpacity="0.45" />
+        <path d="M145,90 H175 L160,150 Z" fill="#1f5fae" />
+        {/* Sheet on the die, against the back gauge */}
+        <rect x="85" y="152" width="161" height="5" fill="#15171a" fillOpacity="0.75" />
+        {/* Die with its V */}
+        <path d="M128,160 H192 V200 H128 Z M146,160 L160,178 L174,160 Z" fill="#1f5fae" fillRule="evenodd" />
+        {/* Back gauge finger on its rail */}
+        <rect x="246" y="138" width="8" height="26" fill="#15171a" fillOpacity="0.75" />
+        <rect x="236" y="164" width="40" height="6" fill="#15171a" fillOpacity="0.35" />
+        {/* Light curtain in front of the operator */}
+        <line x1="40" y1="40" x2="40" y2="200" stroke="#ff7a2e" strokeWidth="3" strokeDasharray="6 5" />
+        {marker(1, 236, 64)}
+        {marker(2, 210, 182)}
+        {marker(3, 282, 136)}
+        {marker(4, 24, 120)}
+      </svg>
+      <ol className="space-y-2 text-sm">
+        {parts.map((p, i) => (
+          <li key={p.name} className="grid grid-cols-[1.5rem_1fr] gap-2">
+            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-ink text-[11px] font-bold text-cream-raised" aria-hidden>
+              {i + 1}
+            </span>
+            <span>
+              <span className="font-semibold text-ink">{p.name}:</span> <span className="text-ink/75">{p.steps}</span>
+            </span>
+          </li>
+        ))}
+      </ol>
+    </figure>
   );
 }
 
@@ -171,12 +230,7 @@ export function MaterialBody() {
 }
 
 export function Sources() {
-  const sources = [
-    "Aluminum 5052-H32: Aluminum Association typical values (Protolabs and Gabrian datasheets)",
-    "Copper C11000 H02: MakeItFrom.com",
-    "ASTM A36: AZoM, Metal Supermarkets",
-    "Springback and tonnage factors: The Fabricator (Steve Benson's press brake articles)",
-  ];
+  const sources = meta.materialPropertyNotes.sources;
   return (
     <Section id="sources" title="Sources for material data" collapsible>
       <ul className="grid gap-x-12 gap-y-2 text-sm list-disc pl-5 md:grid-cols-2">

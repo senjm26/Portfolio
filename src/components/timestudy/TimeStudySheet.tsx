@@ -1,7 +1,9 @@
 "use client";
 
 import { cycleTotals, formatHMm, formatMmSs, isLongInspection, stepAverages } from "@/lib/jobTime";
-import { formatThickness, meta, studies, type StepTime, type TimeStudy } from "./data";
+import { plural } from "@/lib/plural";
+import { formatThickness, meta, type StepTime, type TimeStudy } from "./data";
+import WithinJobChart from "./WithinJobChart";
 
 // A press brake time study laid out like the sheet on the clipboard: header block,
 // setup, one column per part run (scrap included), cleanup, and the delays kept off the standard.
@@ -12,9 +14,7 @@ const th = "px-3 py-2 text-left text-xs font-semibold text-ink/60 bg-cream borde
 const td = "px-3 py-2 border-b border-ink/10";
 
 const studyLabel = (s: TimeStudy) =>
-  `${s.id}: ${s.partNumber}, ${s.material} ${formatThickness(s.thicknessIn)} in, ${s.bendsPerPart} ${
-    s.bendsPerPart === 1 ? "bend" : "bends"
-  }, qty ${s.quantity}`;
+  `${s.id}: ${s.partNumber}, ${s.material} ${formatThickness(s.thicknessIn)} in, ${plural(s.bendsPerPart, "bend")}, qty ${s.quantity}`;
 
 // "Run (after part 5)" -> 5
 const delayedAfterPart = (step: string) => {
@@ -37,11 +37,13 @@ function groupRunSteps(steps: string[]) {
 }
 
 export default function TimeStudySheet({
+  studies,
   study,
   onSelect,
   machine,
   onMachine,
 }: {
+  studies: TimeStudy[];
   study: TimeStudy;
   onSelect: (id: string) => void;
   machine: string;
@@ -131,10 +133,11 @@ export default function TimeStudySheet({
             {delayedParts.size > 0 && (
               <p className="mt-2 flex items-center gap-2 text-xs text-ink/60">
                 <span className="inline-block h-3 w-0.5 bg-laser" aria-hidden />
-                The job stopped after part {[...delayedParts].join(", ")}. See unusual occurrences below.
+                The job stopped after {delayedParts.size === 1 ? "part" : "parts"} {[...delayedParts].join(", ")}. See unusual occurrences below.
               </p>
             )}
             <RunKey study={study} />
+            <WithinJobChart study={study} />
           </div>
 
           <StepTable title="Cleanup" rows={study.cleanup} total={study.totals.cleanupSeconds} />
@@ -343,7 +346,7 @@ function Totals({ study }: { study: TimeStudy }) {
   const t = study.totals;
   const cells: { label: string; value: string; detail?: string }[] = [
     { label: "Setup", value: formatMmSs(t.setupSeconds) },
-    { label: "Run", value: formatMmSs(t.runSeconds), detail: `${study.run.cycles.length} parts run` },
+    { label: "Run", value: formatMmSs(t.runSeconds), detail: `${plural(study.run.cycles.length, "part")} run` },
     { label: "Per good part", value: formatMmSs(t.secondsPerGoodPart), detail: `run ÷ ${study.quantity} good` },
     { label: "Parts scrapped", value: String(study.partsScrapped) },
     { label: "Cleanup", value: formatMmSs(t.cleanupSeconds) },
@@ -382,7 +385,7 @@ function RunKey({ study }: { study: TimeStudy }) {
   return (
     <div className="mt-2 flex flex-wrap gap-x-6 gap-y-1 text-xs text-ink/65">
       <span className={figures}>
-        {cycles.length} parts run, {study.partsScrapped} scrapped, {study.quantity} good. Per good part = run
+        {plural(cycles.length, "part")} run, {plural(study.partsScrapped, "part")} scrapped, {study.quantity} good. Per good part = run
         time ÷ {study.quantity} = {formatMmSs(study.totals.secondsPerGoodPart)}.
       </span>
       {study.partsScrapped > 0 && (

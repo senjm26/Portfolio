@@ -31,12 +31,21 @@ type RawInputs = Record<keyof JobInputs, string>;
 
 const fromStudy = (s: TimeStudy): RawInputs => ({
   material: s.material,
-  thicknessIn: String(s.thicknessIn),
+  thicknessIn: formatThickness(s.thicknessIn),
   bends: String(s.bendsPerPart),
   quantity: String(s.quantity),
 });
 
-export default function JobTimeCalculator({ study }: { study: TimeStudy }) {
+export default function JobTimeCalculator({
+  study,
+  studyId,
+  getStudy,
+}: {
+  study: TimeStudy | null;
+  studyId: string;
+  // Resolves the viewer's study, loading the studies first if they haven't arrived
+  getStudy: () => Promise<TimeStudy | undefined>;
+}) {
   const [raw, setRaw] = useState<RawInputs>({ material: "Steel", thicknessIn: "0.125", bends: "3", quantity: "10" });
   const [checkedId, setCheckedId] = useState<string | null>(null);
 
@@ -46,8 +55,8 @@ export default function JobTimeCalculator({ study }: { study: TimeStudy }) {
   const prediction = result.ok ? predictJobTime(model, result.inputs) : null;
 
   // The comparison holds only while the inputs still describe the checked study
-  const studyRaw = fromStudy(study);
   const comparing =
+    study !== null &&
     checkedId === study.id &&
     result.ok &&
     result.inputs.material === study.material &&
@@ -157,13 +166,15 @@ export default function JobTimeCalculator({ study }: { study: TimeStudy }) {
         <div className="border-t border-ink/10 pt-5">
           <button
             type="button"
-            onClick={() => {
-              setRaw(studyRaw);
-              setCheckedId(study.id);
+            onClick={async () => {
+              const s = await getStudy();
+              if (!s) return;
+              setRaw(fromStudy(s));
+              setCheckedId(s.id);
             }}
             className="w-full rounded-md border-2 border-accent px-4 py-2.5 text-sm font-semibold text-accent hover:bg-accent hover:text-white transition-colors"
           >
-            Check against {study.id}
+            Check against {studyId}
           </button>
           <p className="mt-2 text-xs text-ink/55">
             Fills in the study open in the viewer below and compares the estimate with its measured standard time.
@@ -176,7 +187,7 @@ export default function JobTimeCalculator({ study }: { study: TimeStudy }) {
         {prediction && result.ok ? (
           <>
             <Estimate prediction={prediction} inputs={result.inputs} />
-            {comparing && <Comparison predicted={prediction.totalSeconds} study={study} />}
+            {comparing && study && <Comparison predicted={prediction.totalSeconds} study={study} />}
             <CompareMaterials inputs={result.inputs} onPick={(m) => set("material", m)} />
             <BendingForce inputs={result.inputs} />
           </>
@@ -195,7 +206,7 @@ export default function JobTimeCalculator({ study }: { study: TimeStudy }) {
           Based on {meta.studyCount} time studies. Setup model R² {twoPlaces(model.setupSeconds.r2)}, mean error{" "}
           {model.setupSeconds.meanAbsPctError}%. Per-part model R² {twoPlaces(model.secondsPerPart.r2)}, mean error{" "}
           {model.secondsPerPart.meanAbsPctError}%. Cleanup uses the study average. How the calculator works is
-          explained above.
+          explained further down.
         </p>
       </div>
     </div>

@@ -2,6 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import data from "../data/press-brake-time-studies.json" with { type: "json" };
+import small from "../data/press-brake-model.json" with { type: "json" };
 import {
   BENDS_MAX,
   BENDS_MIN,
@@ -111,6 +112,28 @@ test("quantity scales only the run portion", () => {
   assert.equal(fifty.secondsPerPart, one.secondsPerPart);
   assert.ok(close(fifty.runSeconds, 50 * one.runSeconds));
   assert.ok(close(fifty.totalSeconds - one.totalSeconds, 49 * one.secondsPerPart));
+});
+
+test("copper takes longer than aluminum and steel for the same job", () => {
+  for (const thicknessIn of thicknesses) {
+    for (let bends = BENDS_MIN; bends <= BENDS_MAX; bends++) {
+      for (const quantity of [1, 10, 100]) {
+        const inputs = { ...base, thicknessIn, bends, quantity };
+        const copper = predictJobTime(model, { ...inputs, material: "Copper" }).totalSeconds;
+        assert.ok(copper > predictJobTime(model, { ...inputs, material: "Aluminum" }).totalSeconds);
+        assert.ok(copper > predictJobTime(model, { ...inputs, material: "Steel" }).totalSeconds);
+      }
+    }
+  }
+});
+
+test("the page's small model file matches the full dataset", () => {
+  assert.deepEqual(small.meta, data.meta);
+  assert.deepEqual(small.model, data.model);
+  const { meanTotalErrorPct, ...analysis } = small.analysis;
+  assert.deepEqual(analysis, data.analysis);
+  // The stat card rounds this to ~7%
+  assert.equal(Math.round(meanTotalErrorPct), 7);
 });
 
 test("predictions land near the studies' standard times", () => {

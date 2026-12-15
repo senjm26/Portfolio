@@ -60,6 +60,25 @@ export default function Section({
   );
 }
 
+// Depth for anyone who wants it: a heading and a one-line summary always show, the rest
+// sits behind "Show details", closed by default
+export function Details({ title, summary, children }: { title: string; summary: React.ReactNode; children: React.ReactNode }) {
+  return (
+    <div className="pt-6">
+      <h3 className="font-display text-2xl text-ink">{title}</h3>
+      <p className="mt-2 max-w-[70ch]">{summary}</p>
+      <details className="group mt-3">
+        <summary className="inline-flex cursor-pointer list-none items-center gap-1.5 rounded-sm text-sm font-semibold text-accent hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent [&::-webkit-details-marker]:hidden">
+          <span className="group-open:hidden">Show details</span>
+          <span className="hidden group-open:inline">Hide details</span>
+          <ChevronDown size={16} className="transition-transform group-open:rotate-180 motion-reduce:transition-none" aria-hidden />
+        </summary>
+        <div className="mt-4 space-y-4">{children}</div>
+      </details>
+    </div>
+  );
+}
+
 // Prose column: ~70 characters a line
 export function Prose({ children }: { children: React.ReactNode }) {
   return <div className="max-w-[70ch] space-y-4">{children}</div>;
