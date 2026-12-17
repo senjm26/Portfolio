@@ -63,10 +63,10 @@ export default function ProjectCard({
             ))}
           </dl>
         ) : (
-          // No image yet: the category cut through a piece of the hero plate
+          // No image yet: a placeholder cut through a piece of the hero plate
           <div className="w-full h-full flex items-center justify-center px-6">
-            <span className="cut-text font-display text-4xl md:text-5xl uppercase tracking-[0.06em] text-center">
-              {project.categoryLabel}
+            <span className="cut-text font-display text-3xl md:text-4xl uppercase tracking-[0.06em] text-center">
+              Picture coming soon
             </span>
           </div>
         )}
